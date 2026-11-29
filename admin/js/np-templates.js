@@ -152,13 +152,13 @@
 			success : function ( response ) {
 				if ( response && response.success && response.data ) {
 					fillForm( response.data );
-					showToast( '✅ Template applied! Adjust settings then save.', 'success' );
+					showToast( 'Template applied. Adjust the settings, then save.', 'success' );
 				} else {
-					showToast( '❌ Template not found. Please try again.', 'error' );
+					showToast( 'Template not found. Please try again.', 'error' );
 				}
 			},
 			error : function () {
-				showToast( '❌ Network error. Please try again.', 'error' );
+				showToast( 'Network error. Please try again.', 'error' );
 			},
 			complete : function () {
 				$btn.html( orig ).prop( 'disabled', false );
@@ -475,21 +475,9 @@
 	// ── Toasts ────────────────────────────────────────────────────────────────
 
 	function showToast( message, type ) {
-		var $toast = $( '<div class="np-tmpl-toast np-tmpl-toast--' + type + '">' +
-			escHtml( message ) + '</div>' );
-		$( 'body' ).append( $toast );
-		setTimeout( function () { $toast.addClass( 'np-tmpl-toast--visible' ); }, 10 );
-		setTimeout( function () {
-			$toast.removeClass( 'np-tmpl-toast--visible' );
-			setTimeout( function () { $toast.remove(); }, 320 );
-		}, 3500 );
-	}
-
-	function escHtml( str ) {
-		return String( str )
-			.replace( /&/g, '&amp;' )
-			.replace( /</g, '&lt;'  )
-			.replace( />/g, '&gt;'  );
+		if ( typeof window.npToast === 'function' ) {
+			window.npToast( message, type );
+		}
 	}
 
 	// ── Boot ──────────────────────────────────────────────────────────────────

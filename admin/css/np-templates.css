@@ -370,36 +370,4 @@ body.np-tmpl-open { overflow: hidden; }
 }
 .np-btn-confirm-ok:hover { background: #6d4de8; }
 
-/* ── Toast notification ──────────────────────────────────────────────────── */
-
-.np-tmpl-toast {
-	position: fixed;
-	bottom: 28px;
-	right: 24px;
-	z-index: 100070;
-	padding: 13px 20px;
-	border-radius: 10px;
-	font-size: 13px;
-	font-weight: 600;
-	font-family: 'DM Sans', -apple-system, sans-serif;
-	max-width: 380px;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
-	opacity: 0;
-	transform: translateY(12px);
-	transition: opacity .25s, transform .25s;
-	pointer-events: none;
-}
-.np-tmpl-toast--visible {
-	opacity: 1;
-	transform: translateY(0);
-}
-.np-tmpl-toast--success {
-	background: #0d3322;
-	border: 1px solid #22d3a5;
-	color: #22d3a5;
-}
-.np-tmpl-toast--error {
-	background: #3b0f0f;
-	border: 1px solid #f87171;
-	color: #f87171;
-}
+/* Toasts: shared .np-toast in noticepulse-admin.css (2.3.1). */

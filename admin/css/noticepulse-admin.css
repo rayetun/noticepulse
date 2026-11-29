@@ -298,6 +298,41 @@ h1.np-edit-title {
 }
 .np-specific-pages { margin-top: 10px; }
 
+/* Page picker (2.3.1) */
+.np-page-picker__hint { margin: 0 0 8px !important; font-size: 12px !important; color: var(--np-muted) !important; }
+.np-page-picker__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px !important; padding: 0 !important; list-style: none; }
+.np-page-picker__chips:empty { display: none; }
+.np-page-chip {
+	display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0 !important;
+	padding: 4px 4px 4px 10px; border: 1px solid var(--np-border-light); border-radius: 999px;
+	background: rgba(124,58,237,.12); font-size: 12px; color: var(--np-text);
+}
+.np-page-chip__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.np-page-chip__type { font-size: 10.5px; color: var(--np-muted); white-space: nowrap; }
+.np-page-chip__remove {
+	display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+	padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--np-muted);
+	font-size: 15px; line-height: 1; cursor: pointer; transition: var(--np-t);
+}
+.np-page-chip__remove:hover, .np-page-chip__remove:focus-visible { background: var(--np-danger); color: #fff; outline: none; }
+.np-page-picker__field { position: relative; }
+.np-page-picker__results {
+	position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 4px); max-height: 260px; overflow-y: auto;
+	margin: 0 !important; padding: 4px !important; list-style: none;
+	background: var(--np-card); border: 1px solid var(--np-border-light); border-radius: var(--np-r-sm);
+	box-shadow: 0 12px 28px rgba(0,0,0,.45);
+}
+.np-page-picker__results[hidden] { display: none; }
+.np-page-picker__opt {
+	display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 !important;
+	padding: 7px 10px; border-radius: var(--np-r-sm); font-size: 12.5px; color: var(--np-text-2); cursor: pointer;
+}
+.np-page-picker__opt:hover, .np-page-picker__opt.is-active { background: rgba(124,58,237,.18); color: var(--np-text); }
+.np-page-picker__opt.is-taken { opacity: .5; cursor: default; }
+.np-page-picker__opt-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-page-picker__opt-type { flex-shrink: 0; font-size: 10.5px; color: var(--np-muted); }
+.np-page-picker__msg { margin: 0 !important; padding: 8px 10px; font-size: 12px; color: var(--np-muted); }
+
 /* ── Toggle pill ─────────────────────────────────────────────── */
 
 .np-toggle-row { margin-bottom: 14px; }
@@ -1330,17 +1365,68 @@ h1.np-edit-title {
 .np-ticker-drag:active { cursor:grabbing; }
 .np-ticker-item--dragging { opacity:.45; }
 
-/* ── Generic bottom-right toast (list page AJAX toggle) ─────────────────── */
-.np-toast {
-	position:fixed; bottom:28px; right:24px; z-index:100080;
-	padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600;
-	max-width:360px; box-shadow:0 8px 32px rgba(0,0,0,.4);
-	opacity:0; transform:translateY(12px); transition:opacity .25s, transform .25s;
+/* ── Toasts: the one notification UI on every NoticePulse screen ───────── */
+.np-toasts {
+	position:fixed; right:24px; bottom:24px; z-index:100090;
+	display:flex; flex-direction:column; align-items:flex-end; gap:10px;
 	pointer-events:none;
 }
-.np-toast--visible { opacity:1; transform:translateY(0); }
-.np-toast--success { background:#0d3322; border:1px solid #22d3a5; color:#22d3a5; }
-.np-toast--error   { background:#3b0f0f; border:1px solid #f87171; color:#f87171; }
+.np-toast {
+	position:relative; overflow:hidden; pointer-events:auto;
+	display:flex; align-items:center; gap:12px;
+	min-width:260px; max-width:380px; padding:12px 10px 12px 14px;
+	background:var(--np-card); border:1px solid var(--np-border-light); border-radius:10px;
+	box-shadow:0 14px 36px rgba(0,0,0,.5);
+	font-family:var(--np-font); font-size:13px; font-weight:500; line-height:1.45; color:var(--np-text);
+	opacity:0; transform:translateY(10px); transition:opacity .22s, transform .22s;
+}
+.np-toast--visible { opacity:1; transform:none; }
+.np-toast__icon {
+	flex:0 0 24px; width:24px; height:24px; border-radius:50%;
+	display:inline-flex; align-items:center; justify-content:center;
+}
+.np-toast--success .np-toast__icon { background:rgba(34,197,94,.16); color:var(--np-good); }
+.np-toast--error   .np-toast__icon { background:rgba(239,68,68,.16); color:var(--np-danger); }
+.np-toast--error { border-color:rgba(239,68,68,.45); }
+.np-toast__msg { flex:1; min-width:0; }
+.np-toast__close {
+	flex:0 0 24px; width:24px; height:24px; padding:0; border:0; border-radius:6px;
+	background:transparent; color:var(--np-muted); font-size:17px; line-height:1; cursor:pointer;
+	transition:background var(--np-t), color var(--np-t);
+}
+.np-toast__close:hover, .np-toast__close:focus-visible { background:var(--np-border); color:var(--np-text); outline:none; }
+.np-toast__timer {
+	position:absolute; left:0; bottom:0; height:2px; width:100%; transform-origin:left;
+	background:var(--np-good); opacity:.7;
+	animation:np-toast-timer var(--np-toast-life, 3500ms) linear forwards;
+}
+.np-toast--error .np-toast__timer { background:var(--np-danger); }
+.np-toast--paused .np-toast__timer { animation-play-state:paused; }
+@keyframes np-toast-timer { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+@media (max-width:600px) {
+	.np-toasts { left:16px; right:16px; bottom:16px; align-items:stretch; }
+	.np-toast { min-width:0; max-width:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+	.np-toast { transition:none; transform:none; }
+	.np-toast__timer { display:none; }
+}
+
+/* Server-side notice: becomes a toast via JS; inline banner without JS. */
+body.js .np-flash { display:none; }
+.np-flash {
+	margin:0 0 16px; padding:12px 14px; border-radius:var(--np-r-sm);
+	background:var(--np-card); border:1px solid var(--np-border-light); border-left:3px solid var(--np-good);
+	color:var(--np-text); font-size:13px;
+}
+.np-flash--error { border-left-color:var(--np-danger); }
+
+/* Fallback: hide other plugins' notices on NoticePulse screens, incl. ones
+   injected by JS after load. NoticePulse itself never uses these classes. */
+body.np-admin-screen #wpbody .notice,
+body.np-admin-screen #wpbody div.updated,
+body.np-admin-screen #wpbody div.error,
+body.np-admin-screen #wpbody .update-nag { display:none !important; }
 
 /* ── SVG icon chrome (bar-type selector + tabs) ─────────────────────────── */
 .np-ico { display:block; }

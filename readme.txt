@@ -5,7 +5,7 @@ Tags:              notification bar, announcement bar, cookie notice, promo bar,
 Requires at least: 6.2
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        2.3.0
+Stable tag:        2.3.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,7 +92,7 @@ NoticePulse includes **30+ professionally designed templates** organized by bar 
 * Close/dismiss button with configurable cookie duration (0–3,650 days)
 
 **Targeting & Scheduling**
-* Show on all pages or restrict to specific page/post IDs
+* Show on all pages, only on chosen pages, or on all pages except chosen ones. Pick pages, posts, or products by title, with no IDs needed
 * Target all visitors, logged-in users only, or logged-out visitors only
 * Start and end date/time scheduling — bars appear and disappear automatically
 
@@ -278,7 +278,7 @@ No. NoticePulse uses vanilla JavaScript (no jQuery), loads assets only on pages 
 
 = Can I show different bars on different pages? =
 
-Yes. Each bar has Page Visibility settings — show on all pages or restrict to specific page and post IDs.
+Yes. Each bar has Page Visibility settings. Show it on all pages, only on the pages you pick, or on every page except the ones you pick (for example, a holiday promo everywhere except the gift guide it links to). Search pages, posts, and products by title in the picker.
 
 = How does the GDPR cookie bar work? =
 
@@ -343,6 +343,14 @@ https://rayetun.com
 ---
 
 == Changelog ==
+
+= 2.3.1 =
+* New: "All pages except…" Page Visibility mode. Show a bar everywhere except the pages you choose.
+* New: Searchable page picker. Find pages, posts, and products by title (or ID) instead of typing comma-separated IDs.
+* Fix: "Only these pages" now also matches the WooCommerce Shop page.
+* Improved: One consistent notification style. Saves, deletes, imports, and errors now all show as the same toast, instead of a mix of toasts and WordPress notices.
+* Improved: Other plugins' admin notices are now also hidden on NoticePulse screens when they are added late or injected with JavaScript.
+* Existing bars are unchanged, and no database changes.
 
 = 2.3.0 =
 * New: Marquee / News Ticker bar — a continuously-scrolling announcement bar with adjustable direction, speed, and gap. Pauses on hover and respects the visitor's "reduce motion" preference (shows static).
@@ -411,6 +419,9 @@ https://rayetun.com
 ---
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+Adds an "All pages except…" visibility option and a searchable page picker. All existing bars preserved, no database changes. Safe to update.
 
 = 2.3.0 =
 New Marquee bar, a WooCommerce free-shipping progress bar, and privacy-friendly country targeting (reads CDN headers, no third-party request by default). All existing bars preserved, no database changes. Safe to update.
