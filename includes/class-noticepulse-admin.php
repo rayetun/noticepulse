@@ -49,6 +49,7 @@ class NoticePulse_Admin {
 		add_action( 'admin_post_noticepulse_delete_bar',                  array( $this, 'handle_delete_bar' ) );
 		add_action( 'admin_post_noticepulse_toggle_bar',                  array( $this, 'handle_toggle_bar' ) );
 		add_action( 'wp_ajax_noticepulse_toggle_bar_ajax',                array( $this, 'handle_toggle_bar_ajax' ) );
+		add_action( 'wp_ajax_noticepulse_search_pages',                   array( $this, 'ajax_search_pages' ) );
 		add_action( 'admin_post_noticepulse_reset_stats',                 array( $this, 'handle_reset_stats' ) );
 		add_action( 'admin_post_noticepulse_export',                      array( $this, 'handle_export' ) );
 		add_action( 'admin_post_noticepulse_import',                      array( $this, 'handle_import' ) );
@@ -57,7 +58,9 @@ class NoticePulse_Admin {
 		add_filter( 'plugin_action_links_' . NOTICEPULSE_PLUGIN_BASENAME, array( $this, 'plugin_action_links' ) );
 		add_action( 'admin_init',                                         array( 'NoticePulse_DB', 'maybe_upgrade_db' ) );
 		// Keep NoticePulse screens clean of other plugins' admin notices.
-		add_action( 'in_admin_header',                                    array( $this, 'suppress_foreign_notices' ), 1000 );
+		// Latest possible priority, so notices hooked in late are removed too.
+		add_action( 'in_admin_header',                                    array( $this, 'suppress_foreign_notices' ), PHP_INT_MAX );
+		add_filter( 'admin_body_class',                                   array( $this, 'admin_body_class' ) );
 	}
 
 	/**
@@ -75,6 +78,22 @@ class NoticePulse_Admin {
 		remove_all_actions( 'admin_notices' );
 		remove_all_actions( 'all_admin_notices' );
 		remove_all_actions( 'user_admin_notices' );
+	}
+
+	/**
+	 * Tag NoticePulse screens with a body class. The admin CSS uses it as a
+	 * fallback to hide third-party notices that bypass the notice hooks
+	 * (e.g. ones injected with JavaScript after page load).
+	 *
+	 * @since 2.3.1
+	 * @param string $classes Space-separated body classes.
+	 * @return string
+	 */
+	public function admin_body_class( $classes ) {
+		if ( $this->is_noticepulse_screen() ) {
+			$classes .= ' np-admin-screen';
+		}
+		return $classes;
 	}
 
 	/**
@@ -271,6 +290,11 @@ class NoticePulse_Admin {
 				'confirmDelete'     => __( 'Delete this bar? This cannot be undone.', 'noticepulse' ),
 				'confirmResetStats' => __( 'Reset analytics for this bar?', 'noticepulse' ),
 				'pluginUrl'         => NOTICEPULSE_PLUGIN_URL,
+				'pickerSearching'   => __( 'Searching…', 'noticepulse' ),
+				'pickerNoResults'   => __( 'No matching pages found.', 'noticepulse' ),
+				'pickerRemove'      => __( 'Remove', 'noticepulse' ),
+				'pickerAdded'       => __( 'Added', 'noticepulse' ),
+				'dismiss'           => __( 'Dismiss', 'noticepulse' ),
 			)
 		);
 		// Edit-bar screen only: bar-type fields JS + template library.
@@ -535,7 +559,7 @@ class NoticePulse_Admin {
 			'show_mobile'   => isset( $_POST['show_mobile'] )  ? 1 : 0,
 			'show_close'    => isset( $_POST['show_close'] )   ? 1 : 0,
 			'cookie_days'   => absint( $_POST['cookie_days'] ?? 7 ),
-			'visibility'    => in_array( wp_unslash( $_POST['visibility'] ?? '' ), array( 'all', 'specific' ), true )
+			'visibility'    => in_array( wp_unslash( $_POST['visibility'] ?? '' ), array( 'all', 'specific', 'exclude' ), true )
 							   ? sanitize_key( wp_unslash( $_POST['visibility'] ) ) : 'all',
 			'page_ids'      => preg_replace( '/[^0-9,]/', '', sanitize_text_field( wp_unslash( $_POST['page_ids'] ?? '' ) ) ),
 			'user_status'   => in_array( wp_unslash( $_POST['user_status'] ?? '' ), array( 'all', 'logged_in', 'logged_out' ), true )
@@ -743,6 +767,106 @@ class NoticePulse_Admin {
 		) );
 	}
 
+	/**
+	 * AJAX: search posts, pages and products by title (or ID) for the
+	 * Page Visibility picker.
+	 *
+	 * @since 2.3.1
+	 */
+	public function ajax_search_pages() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'noticepulse' ) ), 403 );
+		}
+		check_ajax_referer( 'noticepulse_admin', 'nonce' );
+		$term  = isset( $_POST['term'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['term'] ) ) ) : '';
+		$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
+		$args  = array(
+			'post_type'              => $types,
+			'post_status'            => array( 'publish', 'private', 'future', 'draft' ),
+			'posts_per_page'         => 20,
+			'orderby'                => 'modified',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		);
+		if ( '' !== $term && ctype_digit( $term ) ) {
+			$args['post__in'] = array( absint( $term ) );
+		} elseif ( '' !== $term ) {
+			$args['s']       = $term;
+			$args['orderby'] = 'relevance';
+		}
+		$results = array();
+		foreach ( get_posts( $args ) as $post ) {
+			$results[] = self::page_picker_item( $post );
+		}
+		// Core "relevance" ranks any title containing the term equally, so a
+		// search for "shop" can bury the Shop page under "workshop" posts.
+		// Rank exact title match, then starts-with, then the rest (stable).
+		if ( '' !== $term && ! ctype_digit( $term ) ) {
+			$needle = function_exists( 'mb_strtolower' ) ? mb_strtolower( $term ) : strtolower( $term );
+			$rank   = static function ( $item ) use ( $needle ) {
+				$title = function_exists( 'mb_strtolower' ) ? mb_strtolower( $item['title'] ) : strtolower( $item['title'] );
+				if ( $title === $needle ) {
+					return 0;
+				}
+				return 0 === strpos( $title, $needle ) ? 1 : 2;
+			};
+			// Tie-break on the original position: usort() is not stable before PHP 8.
+			foreach ( $results as $i => $item ) {
+				$results[ $i ]['_pos'] = $i;
+			}
+			usort(
+				$results,
+				static function ( $a, $b ) use ( $rank ) {
+					$diff = $rank( $a ) - $rank( $b );
+					return 0 !== $diff ? $diff : $a['_pos'] - $b['_pos'];
+				}
+			);
+			foreach ( $results as $i => $item ) {
+				unset( $results[ $i ]['_pos'] );
+			}
+		}
+		wp_send_json_success( $results );
+	}
+
+	/**
+	 * Display data for one page-picker entry. Also used by the edit screen to
+	 * render already-selected IDs; an ID that no longer resolves to a post is
+	 * still shown (and kept), never silently dropped.
+	 *
+	 * @since 2.3.1
+	 * @param int|WP_Post $post Post ID or object.
+	 * @return array{id:int,title:string,type:string}
+	 */
+	public static function page_picker_item( $post ) {
+		$id   = $post instanceof WP_Post ? (int) $post->ID : absint( $post );
+		$post = get_post( $id );
+		if ( ! $post ) {
+			return array(
+				'id'    => $id,
+				/* translators: %d: post ID. */
+				'title' => sprintf( __( 'ID %d', 'noticepulse' ), $id ),
+				'type'  => __( 'Not found', 'noticepulse' ),
+			);
+		}
+		$title = html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' );
+		if ( '' === $title ) {
+			$title = __( '(no title)', 'noticepulse' );
+		}
+		$type_obj = get_post_type_object( $post->post_type );
+		$type     = $type_obj ? $type_obj->labels->singular_name : $post->post_type;
+		if ( 'publish' !== $post->post_status ) {
+			$status = get_post_status_object( $post->post_status );
+			$type  .= ' · ' . ( $status ? $status->label : $post->post_status );
+		}
+		return array(
+			'id'    => (int) $post->ID,
+			'title' => $title,
+			'type'  => $type,
+		);
+	}
+
 	/** Handle stats reset. */
 	public function handle_reset_stats() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( esc_html__( 'Permission denied.', 'noticepulse' ) ); }
@@ -782,7 +906,14 @@ class NoticePulse_Admin {
 		);
 		if ( ! isset( $messages[ $notice ] ) ) { return; }
 		list( $type, $message ) = $messages[ $notice ];
-		echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
+		// Not a WP `.notice`: the admin JS turns this into a toast. Without JS
+		// it shows as an inline banner (see .np-flash in the admin CSS).
+		printf(
+			'<div class="np-flash np-flash--%1$s" data-type="%1$s" role="%2$s">%3$s</div>',
+			esc_attr( $type ),
+			'error' === $type ? 'alert' : 'status',
+			esc_html( $message )
+		);
 	}
 
 	/** Handle JSON export. */

@@ -115,16 +115,11 @@
 		}
 	}
 
-	// ── Toast — reuses .np-tmpl-toast styling loaded on this screen ──────────────
+	// ── Toast — the shared NoticePulse toast (noticepulse-admin.js) ──────────────
 	function toast( message, type ) {
-		var $t = $( '<div class="np-tmpl-toast np-tmpl-toast--' + ( 'error' === type ? 'error' : 'success' ) + '"></div>' )
-			.text( message );
-		$( 'body' ).append( $t );
-		setTimeout( function () { $t.addClass( 'np-tmpl-toast--visible' ); }, 10 );
-		setTimeout( function () {
-			$t.removeClass( 'np-tmpl-toast--visible' );
-			setTimeout( function () { $t.remove(); }, 320 );
-		}, 3200 );
+		if ( typeof window.npToast === 'function' ) {
+			window.npToast( message, type );
+		}
 	}
 
 	$( document ).ready( init );

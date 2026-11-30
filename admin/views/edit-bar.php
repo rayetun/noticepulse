@@ -657,8 +657,26 @@ if ( class_exists( 'WooCommerce' ) ) {
 
 				<div class="np-panel-section">
 					<h3 class="np-section-title"><?php esc_html_e( 'Page Visibility', 'noticepulse' ); ?></h3>
-					<div class="np-radio-inline"><label><input type="radio" name="visibility" value="all" <?php checked($np_d['visibility'],'all');?>><?php esc_html_e('All pages','noticepulse');?></label><label><input type="radio" name="visibility" value="specific" <?php checked($np_d['visibility'],'specific');?>><?php esc_html_e('Specific pages','noticepulse');?></label></div>
-					<div class="np-specific-pages" <?php echo 'specific'!==$np_d['visibility']?'style="display:none"':'';?>><input type="text" name="page_ids" value="<?php echo esc_attr($np_d['page_ids']);?>" class="large-text" placeholder="<?php esc_attr_e('12, 45, 89 (comma-separated IDs)','noticepulse');?>"></div>
+					<div class="np-radio-inline"><label><input type="radio" name="visibility" value="all" <?php checked($np_d['visibility'],'all');?>><?php esc_html_e('All pages','noticepulse');?></label><label><input type="radio" name="visibility" value="specific" <?php checked($np_d['visibility'],'specific');?>><?php esc_html_e('Only these pages','noticepulse');?></label><label><input type="radio" name="visibility" value="exclude" <?php checked($np_d['visibility'],'exclude');?>><?php esc_html_e('All pages except…','noticepulse');?></label></div>
+					<?php
+					$np_pick_ids = array_values( array_unique( array_filter( array_map( 'absint', explode( ',', (string) $np_d['page_ids'] ) ) ) ) );
+					$np_pick_on  = in_array( $np_d['visibility'], array( 'specific', 'exclude' ), true );
+					?>
+					<div class="np-specific-pages" <?php echo $np_pick_on ? '' : 'style="display:none"'; ?>>
+						<p class="np-page-picker__hint" data-hint-specific="<?php esc_attr_e( 'The bar shows only on the pages below.', 'noticepulse' ); ?>" data-hint-exclude="<?php esc_attr_e( 'The bar shows on every page except the ones below.', 'noticepulse' ); ?>"><?php echo 'exclude' === $np_d['visibility'] ? esc_html__( 'The bar shows on every page except the ones below.', 'noticepulse' ) : esc_html__( 'The bar shows only on the pages below.', 'noticepulse' ); ?></p>
+						<div class="np-page-picker">
+							<ul class="np-page-picker__chips">
+								<?php foreach ( $np_pick_ids as $np_pick_id ) : $np_item = NoticePulse_Admin::page_picker_item( $np_pick_id ); ?>
+									<li class="np-page-chip" data-id="<?php echo esc_attr( $np_item['id'] ); ?>"><span class="np-page-chip__title"><?php echo esc_html( $np_item['title'] ); ?></span><span class="np-page-chip__type"><?php echo esc_html( $np_item['type'] ); ?></span><button type="button" class="np-page-chip__remove" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: page title. */ __( 'Remove %s', 'noticepulse' ), $np_item['title'] ) ); ?>">&times;</button></li>
+								<?php endforeach; ?>
+							</ul>
+							<div class="np-page-picker__field">
+								<input type="text" class="np-page-picker__search" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="np-page-picker-results" autocomplete="off" placeholder="<?php esc_attr_e( 'Search pages, posts or products by title or ID…', 'noticepulse' ); ?>" aria-label="<?php esc_attr_e( 'Search pages to add', 'noticepulse' ); ?>">
+								<ul class="np-page-picker__results" id="np-page-picker-results" role="listbox" hidden></ul>
+							</div>
+						</div>
+						<input type="hidden" name="page_ids" value="<?php echo esc_attr( implode( ',', $np_pick_ids ) ); ?>">
+					</div>
 					<div class="np-field" style="margin-top:12px"><label><?php esc_html_e('Show To','noticepulse');?></label><select name="user_status"><option value="all" <?php selected($np_d['user_status'],'all');?>><?php esc_html_e('All visitors','noticepulse');?></option><option value="logged_in" <?php selected($np_d['user_status'],'logged_in');?>><?php esc_html_e('Logged-in only','noticepulse');?></option><option value="logged_out" <?php selected($np_d['user_status'],'logged_out');?>><?php esc_html_e('Logged-out only','noticepulse');?></option></select></div>
 				</div>
 

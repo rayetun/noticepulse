@@ -136,12 +136,49 @@ class NoticePulse_Public {
 		if ( 'all' === $bar->visibility || '' === $bar->visibility ) {
 			return true;
 		}
-		if ( 'specific' === $bar->visibility && ! empty( $bar->page_ids ) ) {
-			$page_ids = array_map( 'absint', explode( ',', $bar->page_ids ) );
-			$queried  = get_queried_object_id();
-			return in_array( $queried, $page_ids, true );
+		if ( empty( $bar->page_ids ) ) {
+			return true;
+		}
+		$page_ids = array_map( 'absint', explode( ',', $bar->page_ids ) );
+		if ( 'specific' === $bar->visibility ) {
+			// Pre-2.3.1 match on the queried object ID is kept as-is; the
+			// post-only matches (e.g. the WooCommerce Shop page) only add to it.
+			if ( in_array( get_queried_object_id(), $page_ids, true ) ) {
+				return true;
+			}
+			return (bool) array_intersect( $this->current_page_ids(), $page_ids );
+		}
+		if ( 'exclude' === $bar->visibility ) {
+			// Show everywhere except the listed pages.
+			return ! array_intersect( $this->current_page_ids(), array_filter( $page_ids ) );
 		}
 		return true;
+	}
+
+	/**
+	 * Post IDs that represent the current request, for page targeting.
+	 *
+	 * Only real posts (pages, posts, products...) count, so a category or tag
+	 * archive can never collide with a page that shares its numeric ID.
+	 *
+	 * @since 2.3.1
+	 * @return int[]
+	 */
+	private function current_page_ids() {
+		$ids    = array();
+		$object = get_queried_object();
+		if ( $object instanceof WP_Post ) {
+			$ids[] = (int) $object->ID;
+		}
+		// The WooCommerce Shop page renders as a product archive, so its page ID
+		// is not the queried object. Match it explicitly.
+		if ( function_exists( 'is_shop' ) && function_exists( 'wc_get_page_id' ) && is_shop() ) {
+			$shop = (int) wc_get_page_id( 'shop' );
+			if ( $shop > 0 ) {
+				$ids[] = $shop;
+			}
+		}
+		return $ids;
 	}
 
 	/**
