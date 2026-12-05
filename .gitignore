@@ -8,3 +8,6 @@ Thumbs.db
 .vscode/
 *.sublime-project
 .distignore
+
+# Raw listing-screenshot captures (rebuild with tools/listing-shots)
+screenshots/

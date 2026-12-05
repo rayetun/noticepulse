@@ -1,0 +1,192 @@
+{
+	"base": "http://pinspot-dev.local",
+	"header": "X-Listing-Shots",
+	"cookies": "cookies.json",
+	"out": "../../screenshots/listing",
+	"css": "#adminmenumain,#wpfooter,.notice{display:none!important} #wpcontent{margin-left:0!important} .np-preview-dock{left:0!important} .wp-block-navigation{display:none!important} main.wp-block-group{margin-top:0!important} .wp-block-cover .wp-block-cover__inner-container{padding-left:56px} :root{--wp--style--global--content-size:1180px!important}",
+	"jobs": [
+		{
+			"name": "hero",
+			"url": "/np-shot-home/?npshot=Winter%20Sale",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "editor",
+			"url": "/wp-admin/admin.php?page=noticepulse&action=edit&bar_id=1",
+			"admin": true,
+			"w": 1600,
+			"h": 820,
+			"scale": 2,
+			"settle": 3000,
+			"steps": [
+				{
+					"click": "button[data-tab=design]",
+					"sleep": 1500
+				}
+			]
+		},
+		{
+			"name": "templates",
+			"url": "/wp-admin/admin.php?page=noticepulse&action=new",
+			"admin": true,
+			"w": 1600,
+			"h": 1000,
+			"scale": 2,
+			"settle": 3000,
+			"steps": [
+				{
+					"click": "#np-browse-templates",
+					"sleep": 2500
+				}
+			]
+		},
+		{
+			"name": "countdown",
+			"url": "/np-shot-home/?npshot=Sale%20Countdown",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "countdown-phone",
+			"url": "/np-shot-home/?npshot=Sale%20Countdown",
+			"w": 390,
+			"h": 844,
+			"scale": 2,
+			"settle": 1500,
+			"mobile": true
+		},
+		{
+			"name": "woo",
+			"url": "/?add-to-cart=839",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500,
+			"steps": [
+				{
+					"goto": "/np-shot-home/?npshot=Free%20Shipping%20Progress",
+					"sleep": 1500
+				}
+			]
+		},
+		{
+			"name": "woo-reached",
+			"url": "/?add-to-cart=839",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500,
+			"steps": [
+				{
+					"goto": "/?add-to-cart=840",
+					"sleep": 800
+				},
+				{
+					"goto": "/np-shot-home/?npshot=Free%20Shipping%20Progress",
+					"sleep": 1500
+				}
+			]
+		},
+		{
+			"name": "marquee",
+			"url": "/np-shot-home/?npshot=Store%20Highlights",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "carousel",
+			"url": "/np-shot-home/?npshot=Promo%20Carousel",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "email",
+			"url": "/np-shot-home/?npshot=Newsletter",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "coupon",
+			"url": "/np-shot-home/?npshot=Welcome%20Coupon",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "cookie",
+			"url": "/np-shot-home/?npshot=Cookie%20Notice",
+			"w": 1440,
+			"h": 900,
+			"scale": 2,
+			"settle": 1500
+		},
+		{
+			"name": "visibility",
+			"url": "/wp-admin/admin.php?page=noticepulse&action=edit&bar_id=10",
+			"admin": true,
+			"w": 1600,
+			"h": 1000,
+			"scale": 2,
+			"settle": 3000,
+			"steps": [
+				{
+					"click": "button[data-tab=display]",
+					"sleep": 1200
+				},
+				{
+					"eval": "(()=>{const el=[...document.querySelectorAll(\".np-tab-panel--active *\")].find(e=>e.children.length===0&&e.textContent.trim().toUpperCase()===\"PAGE VISIBILITY\");if(el)window.scrollTo(0,el.getBoundingClientRect().top+scrollY-120);})()",
+					"sleep": 800
+				}
+			]
+		},
+		{
+			"name": "triggers",
+			"url": "/wp-admin/admin.php?page=noticepulse&action=edit&bar_id=1",
+			"admin": true,
+			"w": 1600,
+			"h": 1000,
+			"scale": 2,
+			"settle": 3000,
+			"steps": [
+				{
+					"click": "button[data-tab=triggers]",
+					"sleep": 1200
+				},
+				{
+					"eval": "(()=>{const el=[...document.querySelectorAll(\"#np-tab-triggers *\")].filter(e=>e.children.length<4).find(e=>e.textContent.trim().startsWith(\"Scroll Depth\"));if(el)el.click();})()",
+					"sleep": 1000
+				}
+			]
+		},
+		{
+			"name": "list",
+			"url": "/wp-admin/admin.php?page=noticepulse",
+			"admin": true,
+			"w": 1440,
+			"h": 1100,
+			"scale": 2,
+			"settle": 3000
+		},
+		{
+			"name": "analytics",
+			"url": "/wp-admin/admin.php?page=noticepulse-analytics",
+			"admin": true,
+			"w": 1440,
+			"h": 1400,
+			"scale": 2,
+			"settle": 3000
+		}
+	]
+}
