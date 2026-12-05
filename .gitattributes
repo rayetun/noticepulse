@@ -9,3 +9,6 @@
 /design export-ignore
 /tools export-ignore
 /screenshots export-ignore
+
+# Planning notes and the GitHub README: not part of the plugin.
+*.md export-ignore

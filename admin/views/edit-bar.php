@@ -604,7 +604,12 @@ if ( class_exists( 'WooCommerce' ) ) {
 						💡 <?php esc_html_e( 'Need custom CSS? Use', 'noticepulse' ); ?>
 						<a href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>" target="_blank"><?php esc_html_e( 'Appearance → Customize → Additional CSS', 'noticepulse' ); ?></a>
 						<?php esc_html_e( 'and target', 'noticepulse' ); ?>
-						<code>.np-bar[data-bar-id="<?php echo absint( $np_bar->id ?? 0 ); ?>"]</code>
+						<?php if ( $np_bar_id ) : ?>
+							<code>.np-bar[data-bar-id="<?php echo absint( $np_bar_id ); ?>"]</code>
+						<?php else : ?>
+							<code>.np-bar[data-bar-id="…"]</code>
+							<?php esc_html_e( '(this bar’s ID appears here once you save it)', 'noticepulse' ); ?>
+						<?php endif; ?>
 					</div>
 				</div>
 
