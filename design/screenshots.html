@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listing screenshots</title>
+<style>
+	/*
+	 * NoticePulse's WordPress.org listing screenshots, all designed at one size
+	 * and rendered one per hash: screenshots.html#1, #2 ...
+	 *
+	 *   node tools/render.js "design/screenshots.html#1" .wordpress-org/screenshot-1.png 1600 1000 1
+	 *
+	 * The raw captures come from tools/listing-shots/capture.js (see the README
+	 * there). Wide screens get the words above and a window that runs off the
+	 * bottom edge; tall screens and phones get the words on the left.
+	 */
+	@font-face {
+		font-family: "Text";
+		src: url("fonts/Text.woff2") format("woff2");
+		font-weight: 100 900;
+	}
+
+	:root {
+		/* The banner and icon: near-black violet, the bell's indigo, violet and teal. */
+		--deep: #14121f;   /* dark background (body.dark), the banner's own */
+		--ink: #1d1638;    /* text on light backgrounds */
+		--soft: #f4f2fb;   /* default light background */
+		--alt1: #ece6fe;   /* violet tint */
+		--alt2: #dcf5ee;   /* teal tint */
+		--alt4: #2a2057;   /* the bell's indigo, a second dark */
+		--on-dark: #c4b5fd; /* the subheading on dark */
+		--violet: #7c3aed;
+		--teal: #22d3a5;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 1600px; height: 1000px; overflow: hidden; }
+
+	body {
+		position: relative;
+		background: var(--bg, var(--soft));
+		color: var(--fg, var(--ink));
+		font-family: "Text", system-ui, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body.dark { --bg: var(--deep); --fg: #fff; --sub: var(--on-dark); --shadow: rgba(0, 0, 0, 0.55); }
+
+	/* The banner's faint glow, behind everything on a dark shot. */
+	body.dark::before {
+		content: "";
+		position: absolute;
+		left: -200px;
+		top: -260px;
+		width: 900px;
+		height: 700px;
+		background: radial-gradient(closest-side, rgba(124, 58, 237, 0.32), transparent);
+		pointer-events: none;
+	}
+
+	/* --------------------------------------------------------------- Words */
+	.words { position: absolute; left: 96px; z-index: 1; }
+
+	.words h1 {
+		font-size: 62px;
+		font-weight: 700;
+		line-height: 1.06;
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	.words p {
+		margin-top: 18px;
+		font-size: 25px;
+		line-height: 1.42;
+		color: var(--sub, var(--ink));
+		opacity: var(--sub-opacity, 0.8);
+		text-wrap: pretty;
+	}
+
+	body.dark .words p { --sub-opacity: 1; }
+
+	/* A short violet-to-teal rule above the headline, from the wordmark. */
+	.words::before {
+		content: "";
+		display: block;
+		width: 64px;
+		height: 6px;
+		margin-bottom: 26px;
+		border-radius: 3px;
+		background: linear-gradient(90deg, var(--violet), var(--teal));
+	}
+
+	.wide .words { top: 64px; width: 1180px; }
+	.wide .words p { max-width: 900px; }
+
+	.split .words { top: 50%; transform: translateY(-50%); width: 470px; }
+
+	/* -------------------------------------------------------------- Window */
+	.win {
+		position: absolute;
+		background: #fff;
+		border-radius: 16px 16px 0 0;
+		overflow: hidden;
+		box-shadow:
+			0 0 0 1px rgba(29, 22, 56, 0.1),
+			0 40px 90px -30px var(--shadow, rgba(29, 22, 56, 0.4));
+	}
+
+	.win--closed { border-radius: 16px; }
+
+	.win__bar {
+		height: 46px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #eeedf6;
+		border-bottom: 1px solid #dddbea;
+	}
+
+	.win__url {
+		min-width: 380px;
+		padding: 6px 20px;
+		border-radius: 999px;
+		background: #fff;
+		color: #5c5677;
+		font-size: 15px;
+		text-align: center;
+	}
+
+	/* The plugin's own screens are dark, so their window chrome is too. */
+	.win--admin { background: #0f0f14; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 90px -30px var(--shadow, rgba(29, 22, 56, 0.5)); }
+	.win--admin .win__bar { background: #1b1a26; border-bottom-color: #2a2838; }
+	.win--admin .win__url { background: #262435; color: #a7a2c2; }
+
+	/* --------------------------------------------------------------- Phone */
+	.phone {
+		position: absolute;
+		padding: 12px;
+		border-radius: 54px;
+		background: #17142a;
+		box-shadow:
+			0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+			0 40px 80px -24px var(--shadow, rgba(29, 22, 56, 0.5));
+	}
+
+	.phone .view { border-radius: 42px; }
+
+	/* ---------------------------------------------------------------- View */
+	.view { position: relative; overflow: hidden; background: var(--fill, #fff); }
+	.view img { position: absolute; display: block; max-width: none; }
+
+	/* A piece of the screen laid on top, to show what the window cannot fit. */
+	.card {
+		border-radius: 14px;
+		box-shadow:
+			0 0 0 1px rgba(29, 22, 56, 0.12),
+			0 30px 70px -20px var(--shadow, rgba(29, 22, 56, 0.45));
+	}
+</style>
+</head>
+<body>
+<div class="words"><h1></h1><p></p></div>
+<script>
+	window.__ready = false; // render.js waits for true.
+
+	// Raw captures from capture.js, and the deviceScaleFactor they were taken at.
+	// Every size and crop below is in CSS pixels of the capture.
+	const SRC = '../screenshots/listing/';
+	const SCALE = 2;
+
+	// The address in each window's bar: the author's own domain. Paths are
+	// only illustrations.
+	const SITE = 'rayetun.com';
+	const ADMIN = SITE + '/wp-admin';
+	const DARK = '#0f0f14'; // the admin screens' background, behind a crop that runs past a capture
+
+	// The top of a front-end page, from the bar down through the header.
+	const STRIP = { x: 0, y: 0, w: 1440, h: 118 };
+
+	/*
+	 * One entry per screenshot, in the readme's caption order.
+	 *   layout  'wide'  words above, the window full width, running off the bottom.
+	 *           'split' words on the left; place the window, phones and cards yourself.
+	 *   dark    true for the dark background; bg picks another token: 'alt1'...
+	 *   win     { src, url, crop: { x, y, w }, admin, fill, left, top, width, height }
+	 *           left/top/width: split only. height closes the window instead of
+	 *           letting it run off the bottom edge.
+	 *   cards   [ { src, crop: { x, y, w, h }, left, top, width } ]
+	 *   phones  [ { src, left, top } ]
+	 */
+	const SHOTS = [
+		// 1. What the plugin is, in one picture.
+		{ layout: 'wide', dark: true,
+			title: 'A bar at the top of every page, styled your way',
+			text: 'Announce a sale, a launch or free delivery in a bar that matches your site, without touching any code.',
+			win: { src: 'hero', url: SITE, crop: { x: 0, y: 0, w: 1440 } } },
+
+		// 2. The editor, with the live preview docked underneath.
+		{ layout: 'wide', bg: 'soft',
+			title: 'See every change before you save',
+			text: 'Pick one of nine bar types, set colours, a gradient and fonts, and the live preview at the bottom updates as you type.',
+			win: { src: 'editor', url: ADMIN, admin: true, fill: DARK, crop: { x: 0, y: 124, w: 1600 } } },
+
+		// 3. The template library.
+		{ layout: 'wide', dark: true, bg: 'alt4',
+			title: 'Start from 30 ready-made designs',
+			text: 'Sales, cookie notices, countdowns, sign-up forms and coupons. One click fills in the whole bar, and you change what you like.',
+			win: { src: 'templates', url: ADMIN, admin: true, fill: DARK, crop: { x: 160, y: 22, w: 1280 } } },
+
+		// 4. The range of bar types, as they appear on the site.
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Nine kinds of bar, one plugin',
+			text: 'A scrolling ticker, rotating messages, an email sign-up, a coupon code to copy, a cookie notice and more.',
+			cards: [
+				// The ticker is taller than the others, so its strip is too.
+				{ src: 'marquee', crop: { x: 0, y: 0, w: 1440, h: 140 }, left: 96, top: 292, width: 1408 },
+				{ src: 'carousel', crop: STRIP, left: 96, top: 449, width: 1408 },
+				{ src: 'email', crop: STRIP, left: 96, top: 582, width: 1408 },
+				{ src: 'coupon', crop: STRIP, left: 96, top: 715, width: 1408 },
+				{ src: 'cookie', crop: { x: 0, y: 800, w: 1440, h: 100 }, left: 96, top: 848, width: 1408 },
+			] },
+
+		// 5. Countdown, on a desktop and a phone.
+		{ layout: 'split', bg: 'soft',
+			title: 'Count down to the end of a sale',
+			text: 'A live timer in days, hours, minutes and seconds, which can hide itself when time runs out. Every bar fits a phone screen too.',
+			win: { src: 'countdown', url: SITE + '/winter-sale', crop: { x: 0, y: 0, w: 1440 }, left: 600, top: 150, width: 900, height: 600 },
+			phones: [ { src: 'countdown-phone', left: 1196, top: 262 } ] },
+
+		// 6. WooCommerce free-shipping progress.
+		{ layout: 'wide', bg: 'alt2',
+			title: 'Show shoppers how close they are to free shipping',
+			text: 'With WooCommerce, the bar reads your free-shipping threshold and updates as the cart changes, then celebrates when they get there.',
+			win: { src: 'woo', url: SITE + '/shop', crop: { x: 0, y: 0, w: 1440 } },
+			cards: [ { src: 'woo-reached', crop: STRIP, left: 246, top: 790, width: 1108 } ] },
+
+		// 7. Where and when: page visibility (2.3.1) and triggers.
+		{ layout: 'split', dark: true,
+			title: 'Show it where and when it matters',
+			text: 'Every page, only the pages you pick, or every page except a few. Then choose a trigger: right away, after a delay, on scroll or on exit intent.',
+			win: { src: 'visibility', url: ADMIN, admin: true, fill: DARK, crop: { x: 30, y: 336, w: 1000 }, left: 620, top: 180, width: 900, height: 318 },
+			cards: [ { src: 'triggers', crop: { x: 40, y: 368, w: 1232, h: 296 }, left: 660, top: 548, width: 860 } ] },
+
+		// 8. All bars.
+		{ layout: 'wide', bg: 'soft',
+			title: 'Every bar, at a glance',
+			text: 'Switch bars on and off with one click, and see each one’s views, clicks and click-through rate without opening it.',
+			win: { src: 'list', url: ADMIN, admin: true, fill: DARK, crop: { x: 0, y: 30, w: 1440 } } },
+
+		// 9. Analytics.
+		{ layout: 'wide', dark: true,
+			title: 'Know which bars work',
+			text: 'Impressions, clicks and click-through rate for every bar over time, plus the emails you collected. Export any of it as CSV.',
+			win: { src: 'analytics', url: ADMIN, admin: true, fill: DARK, crop: { x: 0, y: 30, w: 1440 } } },
+	];
+
+	// A view of a capture: the crop's left and top edge, scaled to fill width.
+	function view( RAW, src, crop, width, height, fill ) {
+		const [ rw, rh ] = RAW[ src ];
+		const cw = crop.w || rw - crop.x;
+		const k = width / cw;
+		const el = document.createElement( 'div' );
+		el.className = 'view';
+		if ( fill ) el.style.setProperty( '--fill', fill );
+		el.style.width = width + 'px';
+		el.style.height = ( height || Math.round( ( rh - crop.y ) * k ) ) + 'px';
+		const img = document.createElement( 'img' );
+		img.src = SRC + src + '.png';
+		img.alt = '';
+		img.style.width = rw * k + 'px';
+		img.style.left = -crop.x * k + 'px';
+		img.style.top = -crop.y * k + 'px';
+		el.appendChild( img );
+		return el;
+	}
+
+	// The size of each capture, read from the file, in CSS pixels.
+	function sizes( shot ) {
+		const srcs = new Set( [ shot.win && shot.win.src, ...( shot.phones || [] ).map( ( p ) => p.src ), ...( shot.cards || [] ).map( ( c ) => c.src ) ].filter( Boolean ) );
+		return Promise.all( [ ...srcs ].map( ( src ) => new Promise( ( resolve ) => {
+			const img = new Image();
+			img.onload = () => resolve( [ src, [ img.naturalWidth / SCALE, img.naturalHeight / SCALE ] ] );
+			img.onerror = () => { console.error( 'missing capture', SRC + src + '.png' ); resolve( [ src, [ 1440, 1000 ] ] ); };
+			img.src = SRC + src + '.png';
+		} ) ) ).then( Object.fromEntries );
+	}
+
+	( async () => {
+		const n = Math.max( 1, Math.min( SHOTS.length, parseInt( location.hash.slice( 1 ), 10 ) || 1 ) );
+		const shot = SHOTS[ n - 1 ];
+		document.body.classList.add( shot.layout );
+		if ( shot.dark ) document.body.classList.add( 'dark' );
+		if ( shot.bg ) document.body.style.setProperty( '--bg', `var(--${ shot.bg })` );
+		document.querySelector( '.words h1' ).textContent = shot.title;
+		document.querySelector( '.words p' ).textContent = shot.text;
+
+		// The window's top depends on how tall the words set, so wait for the fonts.
+		const [ RAW ] = await Promise.all( [ sizes( shot ), document.fonts.ready ] );
+
+		if ( shot.win ) {
+			const w = shot.win;
+			const wide = shot.layout === 'wide';
+			const left = wide ? 96 : w.left;
+			const words = document.querySelector( '.words' ).getBoundingClientRect();
+			const top = wide ? Math.max( 262, Math.round( words.bottom + 40 ) ) : w.top;
+			const width = wide ? 1408 : w.width;
+			const win = document.createElement( 'div' );
+			win.className = 'win' + ( w.height ? ' win--closed' : '' ) + ( w.admin ? ' win--admin' : '' );
+			Object.assign( win.style, { left: left + 'px', top: top + 'px', width: width + 'px' } );
+			win.innerHTML = '<div class="win__bar"><span class="win__url"></span></div>';
+			win.querySelector( '.win__url' ).textContent = w.url;
+			win.appendChild( view( RAW, w.src, w.crop, width, ( w.height || 1000 - top + 40 ) - 46, w.fill ) );
+			document.body.appendChild( win );
+		}
+
+		( shot.cards || [] ).forEach( ( c ) => {
+			const k = c.width / c.crop.w;
+			const card = view( RAW, c.src, c.crop, c.width, Math.round( c.crop.h * k ) );
+			card.classList.add( 'card' );
+			Object.assign( card.style, { position: 'absolute', left: c.left + 'px', top: c.top + 'px' } );
+			document.body.appendChild( card );
+		} );
+
+		( shot.phones || [] ).forEach( ( p ) => {
+			const phone = document.createElement( 'div' );
+			phone.className = 'phone';
+			Object.assign( phone.style, { left: p.left + 'px', top: p.top + 'px' } );
+			phone.appendChild( view( RAW, p.src, { x: 0, y: 0 }, 316, 684 ) );
+			document.body.appendChild( phone );
+		} );
+
+		await Promise.all( [ ...document.images ].map( ( i ) => i.decode().catch( () => {} ) ) );
+		window.__ready = true;
+	} )();
+</script>
+</body>
+</html>

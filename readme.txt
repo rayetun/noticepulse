@@ -327,18 +327,15 @@ https://rayetun.com
 
 == Screenshots ==
 
-1. Bar list dashboard — manage all notification bars from one clean dark-themed interface.
-2. Add New Bar — choose your bar type with descriptions for each option.
-3. Template library — 17 pre-built designs. One click applies the full design.
-4. Edit bar — Content tab with live preview updating in real time.
-5. Edit bar — Design tab with color pickers, Google Fonts, and gradient options.
-6. Edit bar — Triggers tab with exit intent, scroll depth, and time delay.
-7. GDPR cookie consent bar on the frontend.
-8. Countdown timer bar on the frontend — live ticking counter.
-9. Email capture bar with inline subscribe form.
-10. Click-to-copy coupon bar — code copied to clipboard in one click.
-11. Analytics dashboard — Chart.js chart, per-bar CTR table, CSV export.
-12. Settings & Tools — JSON export/import, plugin info, danger zone.
+1. A notification bar on the front end, styled to match the site.
+2. The bar editor: nine bar types, colours, gradients and fonts, with a live preview that updates as you type.
+3. The template library: 30 ready-made designs that fill in the whole bar in one click.
+4. A scrolling ticker, rotating messages, an email sign-up, a coupon code and a cookie notice.
+5. A countdown bar on a desktop and a phone.
+6. The WooCommerce free-shipping bar, before and after the shopper reaches the threshold.
+7. Page visibility ("All pages except…" with the page picker) and display triggers.
+8. All bars, with views, clicks and click-through rate for each.
+9. Analytics: impressions and clicks over time, per-bar performance, and CSV export.
 
 ---
 
