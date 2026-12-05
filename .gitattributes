@@ -1,0 +1,11 @@
+# What the 10up deploy actions leave out of WordPress.org trunk and the plugin zip.
+# (.distignore is gitignored, so the actions never see it; they use this file.)
+/.wordpress-org export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+
+# Listing-screenshot and Live Preview sources: public on GitHub, never shipped.
+/design export-ignore
+/tools export-ignore
+/screenshots export-ignore
