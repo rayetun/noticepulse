@@ -126,7 +126,8 @@
 			emailBtn:    val( 'email_btn_label' )   || 'Subscribe',
 			// Coupon.
 			couponCode:  val( 'coupon_code' )      || 'SAVE20',
-			couponBtn:   val( 'coupon_btn_label' ) || 'Copy Code',
+			// The button's CSS draws its own 📋, so drop one typed into the label.
+			couponBtn:   ( val( 'coupon_btn_label' ) || '' ).replace( /^📋\s*/, '' ) || 'Copy Code',
 			// Call.
 			callPhone:   val( 'call_phone' )     || '',
 			callBtn:     val( 'call_btn_label' ) || '📞 Call Us',

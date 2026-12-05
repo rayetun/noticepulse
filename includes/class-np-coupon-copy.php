@@ -30,10 +30,18 @@ class NoticePulse_Coupon_Copy {
 		$meta = NoticePulse_DB::get_meta( $bar, 'coupon' );
 		if ( empty( $meta['code'] ) ) { return $attrs; }
 
+		// The button's CSS already draws a 📋 before the label, so drop one typed
+		// into the label (the WELCOME10 template shipped with one until 2.3.2).
+		$btn_label = (string) ( $meta['btn_label'] ?? __( 'Copy Code', 'noticepulse' ) );
+		$btn_label = (string) preg_replace( '/^\x{1F4CB}\s*/u', '', $btn_label );
+		if ( '' === $btn_label ) {
+			$btn_label = __( 'Copy Code', 'noticepulse' );
+		}
+
 		$attrs .= sprintf(
 			' data-coupon="%s" data-coupon-btn="%s" data-coupon-success="%s"',
 			esc_attr( $meta['code'] ),
-			esc_attr( $meta['btn_label']     ?? __( 'Copy Code', 'noticepulse' ) ),
+			esc_attr( $btn_label ),
 			esc_attr( $meta['success_label'] ?? '✓ Copied!' )
 		);
 		return $attrs;

@@ -303,7 +303,7 @@ class NoticePulse_Templates {
 					'text_color'  => '#ffffff',
 					'bar_meta'    => array( 'coupon' => array(
 						'code'          => 'WELCOME10',
-						'btn_label'     => '📋 Copy Code',
+						'btn_label'     => 'Copy Code',
 						'success_label' => '✓ Copied!',
 					) ),
 				),

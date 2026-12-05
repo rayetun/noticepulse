@@ -136,6 +136,15 @@ $np_total_ctr = $np_total_impressions > 0
 <!-- ── BAR CARDS ──────────────────────────────────────────────────────── -->
 <div class="np2-bars-grid">
 
+	<?php
+	$np_format_price = static function ( $amount ) {
+		if ( ! function_exists( 'wc_price' ) ) {
+			return number_format_i18n( (float) $amount, 2 );
+		}
+		return html_entity_decode( wp_strip_all_tags( wc_price( (float) $amount ) ), ENT_QUOTES, 'UTF-8' );
+	};
+	?>
+
 	<?php foreach ( $bars as $bar ) :
 		$np_bid         = absint( $bar->id );
 		$np_bar_stats   = isset( $stats[ $np_bid ] ) ? $stats[ $np_bid ] : array( 'impressions' => 0, 'clicks' => 0 );
@@ -171,6 +180,20 @@ $np_total_ctr = $np_total_impressions > 0
 		$np_preview_bg = $np_grad
 			? 'linear-gradient(135deg,' . $np_grad_c1 . ',' . $np_grad_c2 . ')'
 			: $np_bg;
+
+		// Cart tokens only resolve on the front end, so show an empty cart here
+		// (the goal when a manual one is set) instead of the raw {tokens}.
+		$np_card_msg = wp_strip_all_tags( $bar->message );
+		if ( false !== strpos( $np_card_msg, '{' ) ) {
+			$np_goal     = is_array( $np_meta ) ? (float) ( $np_meta['woo']['goal_override'] ?? 0 ) : 0;
+			$np_card_msg = str_replace(
+				array( '{free_shipping_left}', '{free_shipping_goal}', '{cart_total}' ),
+				$np_goal > 0
+					? array( $np_format_price( $np_goal ), $np_format_price( $np_goal ), $np_format_price( 0 ) )
+					: array( '…', '…', '…' ),
+				$np_card_msg
+			);
+		}
 	?>
 	<div class="np2-bar-card <?php echo esc_attr( $bar->is_active ? 'np2-bar-card--active' : 'np2-bar-card--inactive' ); ?>">
 
@@ -178,7 +201,7 @@ $np_total_ctr = $np_total_impressions > 0
 		<div class="np2-bar-card__preview" style="background:<?php echo esc_attr( $np_preview_bg ); ?>">
 			<span class="np2-bar-card__type-icon" style="color:<?php echo esc_attr( $np_fg ); ?>"><?php NoticePulse_Admin::svg( $np_type_icon, 18 ); ?></span>
 			<span class="np2-bar-card__preview-msg" style="color:<?php echo esc_attr( $np_fg ); ?>">
-				<?php echo esc_html( wp_trim_words( wp_strip_all_tags( $bar->message ), 10 ) ); ?>
+				<?php echo esc_html( wp_trim_words( $np_card_msg, 10 ) ); ?>
 			</span>
 			<?php if ( ! empty( $bar->cta_label ) ) : ?>
 				<span class="np2-bar-card__preview-cta"

@@ -5,7 +5,7 @@ Tags:              notification bar, announcement bar, cookie notice, promo bar,
 Requires at least: 6.2
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        2.3.1
+Stable tag:        2.3.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -341,6 +341,11 @@ https://rayetun.com
 
 == Changelog ==
 
+= 2.3.2 =
+* Fix: The coupon button no longer shows two clipboard icons. The WELCOME10 template's label had its own 📋 on top of the one the button already draws; bars made from it are fixed too, with no need to re-save.
+* Fix: On All Bars, a free-shipping bar's card shows an amount (or "…" when the goal comes from your shipping zones) instead of raw tokens like {free_shipping_left}.
+* Fix: The custom CSS tip on the Design tab now shows the bar's real ID, instead of data-bar-id="0".
+
 = 2.3.1 =
 * New: "All pages except…" Page Visibility mode. Show a bar everywhere except the pages you choose.
 * New: Searchable page picker. Find pages, posts, and products by title (or ID) instead of typing comma-separated IDs.
@@ -416,6 +421,9 @@ https://rayetun.com
 ---
 
 == Upgrade Notice ==
+
+= 2.3.2 =
+Three small display fixes (coupon button icon, free-shipping card text, custom CSS tip). No database changes. Safe to update.
 
 = 2.3.1 =
 Adds an "All pages except…" visibility option and a searchable page picker. All existing bars preserved, no database changes. Safe to update.
