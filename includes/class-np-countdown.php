@@ -90,23 +90,32 @@ class NoticePulse_Countdown {
 			if ( isset( $bar->bar_type ) && 'countdown' === $bar->bar_type ) {
 				$meta = NoticePulse_DB::get_meta( $bar, 'countdown' );
 				if ( ! empty( $meta['end'] ) && strtotime( $meta['end'] ) > time() ) {
-					wp_enqueue_script(
-						'np-countdown',
-						NOTICEPULSE_PLUGIN_URL . 'public/js/np-countdown.js',
-						array( 'noticepulse-public' ),
-						NOTICEPULSE_VERSION,
-						true
-					);
-					// FIX: noticepulse-pro-public merged into noticepulse-public — reference updated.
-					wp_enqueue_style(
-						'noticepulse-public',
-						NOTICEPULSE_PLUGIN_URL . 'public/css/noticepulse-public.css',
-						array(),
-						NOTICEPULSE_VERSION
-					);
+					self::enqueue_assets();
 					return;
 				}
 			}
 		}
+	}
+
+	/**
+	 * Enqueue the countdown script (site-wide bars and the NoticePulse Bar block).
+	 *
+	 * @since 2.4.0
+	 */
+	public static function enqueue_assets() {
+		wp_enqueue_script(
+			'np-countdown',
+			NOTICEPULSE_PLUGIN_URL . 'public/js/np-countdown.js',
+			array( 'noticepulse-public' ),
+			NOTICEPULSE_VERSION,
+			true
+		);
+		// FIX: noticepulse-pro-public merged into noticepulse-public — reference updated.
+		wp_enqueue_style(
+			'noticepulse-public',
+			NOTICEPULSE_PLUGIN_URL . 'public/css/noticepulse-public.css',
+			array(),
+			NOTICEPULSE_VERSION
+		);
 	}
 }

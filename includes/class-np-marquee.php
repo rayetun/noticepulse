@@ -109,21 +109,30 @@ class NoticePulse_Marquee {
 		$bars = NoticePulse_DB::get_active_bars();
 		foreach ( $bars as $bar ) {
 			if ( isset( $bar->bar_type ) && 'marquee' === $bar->bar_type ) {
-				wp_enqueue_style(
-					'np-marquee',
-					NOTICEPULSE_PLUGIN_URL . 'public/css/np-marquee.css',
-					array( 'noticepulse-public' ),
-					NOTICEPULSE_VERSION
-				);
-				wp_enqueue_script(
-					'np-marquee',
-					NOTICEPULSE_PLUGIN_URL . 'public/js/np-marquee.js',
-					array( 'noticepulse-public' ),
-					NOTICEPULSE_VERSION,
-					true
-				);
+				self::enqueue_assets();
 				return;
 			}
 		}
+	}
+
+	/**
+	 * Enqueue the marquee style and script (site-wide bars and the NoticePulse Bar block).
+	 *
+	 * @since 2.4.0
+	 */
+	public static function enqueue_assets() {
+		wp_enqueue_style(
+			'np-marquee',
+			NOTICEPULSE_PLUGIN_URL . 'public/css/np-marquee.css',
+			array( 'noticepulse-public' ),
+			NOTICEPULSE_VERSION
+		);
+		wp_enqueue_script(
+			'np-marquee',
+			NOTICEPULSE_PLUGIN_URL . 'public/js/np-marquee.js',
+			array( 'noticepulse-public' ),
+			NOTICEPULSE_VERSION,
+			true
+		);
 	}
 }

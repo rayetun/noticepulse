@@ -174,6 +174,19 @@
 		var barId      = parseInt( bar.getAttribute( 'data-bar-id' ), 10 );
 		var cookieDays = parseInt( bar.getAttribute( 'data-cookie-days' ), 10 ) || 0;
 
+		// Inline bars (NoticePulse Bar block) stay where the block put them:
+		// no dismiss cookie, no move to the top/bottom, no page padding.
+		if ( bar.hasAttribute( 'data-inline' ) ) {
+			trackEvent( barId, 'impression' );
+			var inlineCta = bar.querySelector( '.np-bar__cta' );
+			if ( inlineCta ) {
+				inlineCta.addEventListener( 'click', function () {
+					trackEvent( barId, 'click' );
+				} );
+			}
+			return;
+		}
+
 		// Check dismiss cookie.
 		if ( cookieDays > 0 && Cookie.get( 'np_dismissed_' + barId ) ) {
 			bar.remove();

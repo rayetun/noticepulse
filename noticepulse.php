@@ -3,7 +3,7 @@
  * Plugin Name:       NoticePulse — Notification Bar, Announcement Bar & Cookie Notice
  * Plugin URI:        https://wordpress.org/plugins/noticepulse/
  * Description:       The most powerful free notification bar plugin for WordPress. Countdown timers, exit-intent, A/B testing, geo-targeting, email capture, gradients, animations, Google Fonts, and more — all free.
- * Version:           2.3.2
+ * Version:           2.4.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Md Rayhan Uddin
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOTICEPULSE_VERSION',         '2.3.2' );
+define( 'NOTICEPULSE_VERSION',         '2.4.0' );
 define( 'NOTICEPULSE_PLUGIN_DIR',      plugin_dir_path( __FILE__ ) );
 define( 'NOTICEPULSE_PLUGIN_URL',      plugin_dir_url( __FILE__ ) );
 define( 'NOTICEPULSE_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -73,6 +73,8 @@ final class NoticePulse {
 			'includes/class-np-ga4.php',
 			'includes/class-np-analytics-pro.php',
 			'includes/class-np-templates.php',
+			'includes/class-np-display-rules.php',
+			'includes/class-np-blocks.php',
 		);
 
 		foreach ( $feature_files as $file ) {
@@ -126,6 +128,8 @@ final class NoticePulse {
 		if ( class_exists( 'NoticePulse_GA4' ) )             { NoticePulse_GA4::get_instance(); }
 		if ( class_exists( 'NoticePulse_Analytics_Pro' ) )   { NoticePulse_Analytics_Pro::get_instance(); }
 		if ( class_exists( 'NoticePulse_Templates' ) )       { NoticePulse_Templates::get_instance(); }
+		if ( class_exists( 'NoticePulse_Display_Rules' ) )   { NoticePulse_Display_Rules::get_instance(); }
+		if ( class_exists( 'NoticePulse_Blocks' ) )          { NoticePulse_Blocks::get_instance(); }
 
 		do_action( 'noticepulse_loaded' );
 	}

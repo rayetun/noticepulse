@@ -3,9 +3,9 @@ Contributors:      rayetun
 Donate link:       https://wise.com/pay/me/mdrayhanu2
 Tags:              notification bar, announcement bar, cookie notice, promo bar, free shipping bar
 Requires at least: 6.2
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        2.3.2
+Stable tag:        2.4.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,7 +48,11 @@ Show a phone number with a tap-to-call button for mobile visitors. Works with te
 A continuously scrolling announcement bar — perfect for news tickers, rotating promos, or a running list of highlights. Adjustable scroll direction, speed, and spacing, with pause-on-hover. Respects the visitor's "reduce motion" preference and shows a static message instead.
 
 **9. WooCommerce Free-Shipping Bar**
-Turn cart value into sales. Show live free-shipping progress — "You're $20 away from FREE shipping!" — using the {free_shipping_left} merge tag. The threshold is read from your WooCommerce free-shipping method (or set your own), an optional "goal reached" message celebrates qualifying carts, and the bar updates live as the cart changes. Appears only when WooCommerce is active.
+Turn cart value into sales. Show live free-shipping progress — "You're $20 away from FREE shipping!" — using the {free_shipping_left} merge tag. The threshold is read from your WooCommerce free-shipping method (or set your own), an optional "goal reached" message celebrates qualifying carts, and the bar updates live as the cart changes. You choose what it does with an empty cart (show or hide) and once free shipping is reached (keep showing, hide, or show briefly and then hide). Appears only when WooCommerce is active.
+
+= 🧱 NoticePulse Bar block =
+
+Put a bar inside a post or page, not just at the top or bottom of the site. Add the **NoticePulse Bar** block (or its Countdown, Marquee, or Free Shipping variations), pick one of your bars, and it shows right there in the content: a sale countdown above a product grid, a scrolling marquee between sections, a free-shipping progress bar on the cart page. The bar keeps the text, design, and analytics you set in NoticePulse, and the block shows it even when the bar is switched off site-wide.
 
 ---
 
@@ -93,6 +97,9 @@ NoticePulse includes **30+ professionally designed templates** organized by bar 
 
 **Targeting & Scheduling**
 * Show on all pages, only on chosen pages, or on all pages except chosen ones. Pick pages, posts, or products by title, with no IDs needed
+* Include the homepage (also when it lists your latest posts) or whole post types, such as every post or every product
+* Turn site-wide bars off on a single page from the post editor
+* Place a bar inside content with the NoticePulse Bar block
 * Target all visitors, logged-in users only, or logged-out visitors only
 * Start and end date/time scheduling — bars appear and disappear automatically
 
@@ -278,7 +285,11 @@ No. NoticePulse uses vanilla JavaScript (no jQuery), loads assets only on pages 
 
 = Can I show different bars on different pages? =
 
-Yes. Each bar has Page Visibility settings. Show it on all pages, only on the pages you pick, or on every page except the ones you pick (for example, a holiday promo everywhere except the gift guide it links to). Search pages, posts, and products by title in the picker.
+Yes. Each bar has Page Visibility settings. Show it on all pages, only on the pages you pick, or on every page except the ones you pick (for example, a holiday promo everywhere except the gift guide it links to). Search pages, posts, and products by title in the picker. You can also include the homepage or a whole post type (every post, every product), and switch all bars off on one page with the "Hide notification bars on this page" box in the post editor.
+
+= Can I put a bar inside a post or page? =
+
+Yes. Add the NoticePulse Bar block and choose one of your countdown, marquee, or free-shipping bars. It shows where you place it, in the content, whether or not the bar is switched on site-wide. Edit its text and design in NoticePulse as usual.
 
 = How does the GDPR cookie bar work? =
 
@@ -340,6 +351,13 @@ https://rayetun.com
 ---
 
 == Changelog ==
+
+= 2.4.0 =
+* New: NoticePulse Bar block. Place a countdown, marquee, or free-shipping bar inside a post or page. It also appears in the inserter as Countdown Bar, Marquee Bar, and Free Shipping Bar. The bar keeps its design and analytics, and shows even when it is switched off site-wide.
+* New: The free-shipping bar follows the cart's state. Choose whether it shows on an empty cart, and whether it keeps showing, hides, or hides after a few seconds once free shipping is reached. Defaults keep the current behavior.
+* New: Page Visibility can include the homepage (also when it shows your latest posts) and whole post types, such as every post or every product.
+* New: "Hide notification bars on this page" box in the post editor turns off site-wide bars on one page.
+* Tested up to WordPress 7.2.
 
 = 2.3.2 =
 * Fix: The coupon button no longer shows two clipboard icons. The WELCOME10 template's label had its own 📋 on top of the one the button already draws; bars made from it are fixed too, with no need to re-save.
@@ -421,6 +439,9 @@ https://rayetun.com
 ---
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Adds the NoticePulse Bar block, cart-aware free-shipping bars, homepage and post-type targeting, and a per-page "hide bars" option. Existing bars work as before, and there are no database changes. Safe to update.
 
 = 2.3.2 =
 Three small display fixes (coupon button icon, free-shipping card text, custom CSS tip). No database changes. Safe to update.
