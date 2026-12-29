@@ -26,6 +26,7 @@ NoticePulse_DB::drop_tables();
 delete_option( 'noticepulse_db_version' );
 delete_option( 'noticepulse_geo_ipapi_fallback' );
 delete_option( 'noticepulse_geo_migrated' );
+delete_post_meta_by_key( '_noticepulse_hide_bars' );
 
 // Clean up on multisite.
 if ( is_multisite() ) {
@@ -36,6 +37,7 @@ if ( is_multisite() ) {
 		delete_option( 'noticepulse_db_version' );
 		delete_option( 'noticepulse_geo_ipapi_fallback' );
 		delete_option( 'noticepulse_geo_migrated' );
+		delete_post_meta_by_key( '_noticepulse_hide_bars' );
 		restore_current_blog();
 	}
 }

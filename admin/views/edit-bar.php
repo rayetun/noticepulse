@@ -372,6 +372,33 @@ if ( class_exists( 'WooCommerce' ) ) {
 							<input type="number" name="woo_goal_override" value="<?php echo esc_attr( $np_woo['goal_override'] ?? '' ); ?>" min="0" step="0.01" class="small-text" placeholder="0">
 							<p class="np-field__desc"><?php esc_html_e( 'Leave at 0 to auto-detect the threshold from your WooCommerce free-shipping method. Set a value to force a fixed goal.', 'noticepulse' ); ?></p>
 						</div>
+						<?php
+						$np_woo_empty   = $np_woo['empty_mode'] ?? 'show';
+						$np_woo_reached = $np_woo['reached_mode'] ?? 'show';
+						$np_woo_delay   = (int) ( $np_woo['reached_delay'] ?? 5 );
+						?>
+						<div class="np-field-row">
+							<div class="np-field">
+								<label for="np-woo-empty"><?php esc_html_e( 'When the cart is empty', 'noticepulse' ); ?></label>
+								<select id="np-woo-empty" name="woo_empty_mode">
+									<option value="show" <?php selected( $np_woo_empty, 'show' ); ?>><?php esc_html_e( 'Show the bar', 'noticepulse' ); ?></option>
+									<option value="hide" <?php selected( $np_woo_empty, 'hide' ); ?>><?php esc_html_e( 'Hide it until something is added', 'noticepulse' ); ?></option>
+								</select>
+							</div>
+							<div class="np-field">
+								<label for="np-woo-reached"><?php esc_html_e( 'When free shipping is reached', 'noticepulse' ); ?></label>
+								<select id="np-woo-reached" name="woo_reached_mode">
+									<option value="show" <?php selected( $np_woo_reached, 'show' ); ?>><?php esc_html_e( 'Keep showing the bar', 'noticepulse' ); ?></option>
+									<option value="autohide" <?php selected( $np_woo_reached, 'autohide' ); ?>><?php esc_html_e( 'Show it, then hide it', 'noticepulse' ); ?></option>
+									<option value="hide" <?php selected( $np_woo_reached, 'hide' ); ?>><?php esc_html_e( 'Hide it', 'noticepulse' ); ?></option>
+								</select>
+							</div>
+							<div class="np-field">
+								<label for="np-woo-delay"><?php esc_html_e( 'Hide after (seconds)', 'noticepulse' ); ?></label>
+								<input type="number" id="np-woo-delay" name="woo_reached_delay" value="<?php echo esc_attr( $np_woo_delay ); ?>" min="1" max="120" step="1" class="small-text">
+							</div>
+						</div>
+						<p class="np-field__desc"><?php esc_html_e( 'The bar follows the cart as shoppers add and remove items. "Hide after" applies to "Show it, then hide it".', 'noticepulse' ); ?></p>
 					</div>
 
 					<!-- CLICK-TO-CALL: Phone fields -->
@@ -681,6 +708,23 @@ if ( class_exists( 'WooCommerce' ) ) {
 							</div>
 						</div>
 						<input type="hidden" name="page_ids" value="<?php echo esc_attr( implode( ',', $np_pick_ids ) ); ?>">
+						<?php
+						$np_rules = $bar ? NoticePulse_Public::display_rules( $bar ) : array( 'home' => false, 'post_types' => array() );
+						?>
+						<div class="np-field np-page-rules">
+							<?php
+							$np_rules_show = __( 'Also show on', 'noticepulse' );
+							$np_rules_hide = __( 'Also hide on', 'noticepulse' );
+							?>
+							<label class="np-page-rules__label" data-label-specific="<?php echo esc_attr( $np_rules_show ); ?>" data-label-exclude="<?php echo esc_attr( $np_rules_hide ); ?>"><?php echo esc_html( 'exclude' === $np_d['visibility'] ? $np_rules_hide : $np_rules_show ); ?></label>
+							<div class="np-checks-row">
+								<label><input type="checkbox" name="display_home" value="1" <?php checked( $np_rules['home'] ); ?>><?php esc_html_e( 'Homepage', 'noticepulse' ); ?></label>
+								<?php foreach ( NoticePulse_Display_Rules::post_type_options() as $np_pt => $np_pt_label ) : ?>
+									<label><input type="checkbox" name="display_post_types[]" value="<?php echo esc_attr( $np_pt ); ?>" <?php checked( in_array( $np_pt, $np_rules['post_types'], true ) ); ?>><?php echo esc_html( sprintf( /* translators: %s: post type name, plural (e.g. Posts). */ __( 'All %s', 'noticepulse' ), $np_pt_label ) ); ?></label>
+								<?php endforeach; ?>
+							</div>
+							<p class="np-field__desc"><?php esc_html_e( '"Homepage" also covers a front page that shows your latest posts.', 'noticepulse' ); ?></p>
+						</div>
 					</div>
 					<div class="np-field" style="margin-top:12px"><label><?php esc_html_e('Show To','noticepulse');?></label><select name="user_status"><option value="all" <?php selected($np_d['user_status'],'all');?>><?php esc_html_e('All visitors','noticepulse');?></option><option value="logged_in" <?php selected($np_d['user_status'],'logged_in');?>><?php esc_html_e('Logged-in only','noticepulse');?></option><option value="logged_out" <?php selected($np_d['user_status'],'logged_out');?>><?php esc_html_e('Logged-out only','noticepulse');?></option></select></div>
 				</div>

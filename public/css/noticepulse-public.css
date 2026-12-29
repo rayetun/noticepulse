@@ -795,3 +795,30 @@ body.np-has-bottom-bar { padding-bottom: var( --np-bar-height, 0px ); }
 	.np-cd-lbl     { font-size: 7px; }
 	.np-cd-sep     { font-size: 15px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   2.4.0 — INLINE BARS (NoticePulse Bar block) & WOO CART STATES
+═══════════════════════════════════════════════════════════════ */
+
+/* A free-shipping bar set to hide in the cart's current state. */
+.np-bar[data-woo-hidden="1"] { display: none !important; }
+
+/* Drawn inside content by the block: in the flow, no slide-in, no close. */
+.np-bar--inline {
+	position: relative;
+	z-index: auto;
+	animation: none;
+	border-radius: 8px;
+	overflow: hidden;
+}
+.wp-block-noticepulse-bar.alignfull .np-bar--inline { border-radius: 0; }
+
+/* The marquee replaces the message node, so its text would take the post
+   content's font size. Inside content, use the bar's Font Size setting. */
+.np-bar--inline.np-bar--size-small  .np-marquee__item { font-size: 12px; }
+.np-bar--inline.np-bar--size-medium .np-marquee__item { font-size: 14px; }
+.np-bar--inline.np-bar--size-large  .np-marquee__item { font-size: 17px; }
+
+@media ( max-width: 480px ) {
+	.np-bar--inline .np-bar__inner { padding-right: 10px !important; }
+}

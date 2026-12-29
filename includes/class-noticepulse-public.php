@@ -59,6 +59,21 @@ class NoticePulse_Public {
 		if ( empty( $bars ) ) {
 			return;
 		}
+		self::enqueue_core();
+	}
+
+	/**
+	 * Enqueue the core bar stylesheet and script.
+	 *
+	 * Called for site-wide bars, and by the NoticePulse Bar block when it
+	 * renders a bar inside content. Safe to call more than once.
+	 *
+	 * @since 2.4.0
+	 */
+	public static function enqueue_core() {
+		if ( wp_script_is( 'noticepulse-public', 'enqueued' ) ) {
+			return;
+		}
 
 		wp_enqueue_style(
 			'noticepulse-public',
@@ -99,6 +114,11 @@ class NoticePulse_Public {
 			return array();
 		}
 
+		// "Hide NoticePulse bars on this page" (post editor, 2.4.0).
+		if ( is_singular() && get_post_meta( get_queried_object_id(), '_noticepulse_hide_bars', true ) ) {
+			return array();
+		}
+
 		$eligible = array();
 		foreach ( $bars as $bar ) {
 			if ( ! $this->bar_passes_visibility( $bar ) ) {
@@ -136,23 +156,58 @@ class NoticePulse_Public {
 		if ( 'all' === $bar->visibility || '' === $bar->visibility ) {
 			return true;
 		}
-		if ( empty( $bar->page_ids ) ) {
+		$rules = self::display_rules( $bar );
+		if ( empty( $bar->page_ids ) && ! $rules['home'] && ! $rules['post_types'] ) {
 			return true;
 		}
-		$page_ids = array_map( 'absint', explode( ',', $bar->page_ids ) );
+		$raw_ids  = empty( $bar->page_ids ) ? array() : array_map( 'absint', explode( ',', $bar->page_ids ) );
+		$page_ids = array_filter( $raw_ids );
 		if ( 'specific' === $bar->visibility ) {
-			// Pre-2.3.1 match on the queried object ID is kept as-is; the
-			// post-only matches (e.g. the WooCommerce Shop page) only add to it.
-			if ( in_array( get_queried_object_id(), $page_ids, true ) ) {
+			// Pre-2.3.1 match on the queried object ID is kept as-is (unfiltered,
+			// as before); the post-only matches (e.g. the WooCommerce Shop page)
+			// and the 2.4.0 rules only add to it.
+			if ( $raw_ids && in_array( get_queried_object_id(), $raw_ids, true ) ) {
 				return true;
 			}
-			return (bool) array_intersect( $this->current_page_ids(), $page_ids );
+			return (bool) array_intersect( $this->current_page_ids(), $page_ids ) || $this->matches_rules( $rules );
 		}
 		if ( 'exclude' === $bar->visibility ) {
 			// Show everywhere except the listed pages.
-			return ! array_intersect( $this->current_page_ids(), array_filter( $page_ids ) );
+			return ! array_intersect( $this->current_page_ids(), $page_ids ) && ! $this->matches_rules( $rules );
 		}
 		return true;
+	}
+
+	/**
+	 * A bar's extra page rules: the homepage, and whole post types.
+	 *
+	 * @since 2.4.0
+	 * @param object $bar Bar object.
+	 * @return array{home:bool,post_types:string[]}
+	 */
+	public static function display_rules( $bar ) {
+		$meta = NoticePulse_DB::get_meta( $bar, 'display_rules' );
+		return array(
+			'home'       => ! empty( $meta['home'] ),
+			'post_types' => isset( $meta['post_types'] ) ? array_values( array_filter( array_map( 'sanitize_key', (array) $meta['post_types'] ) ) ) : array(),
+		);
+	}
+
+	/**
+	 * Whether the current request matches a bar's homepage / post-type rules.
+	 *
+	 * "Homepage" is the front page, whether it shows a static page or the
+	 * latest posts.
+	 *
+	 * @since 2.4.0
+	 * @param array $rules From display_rules().
+	 * @return bool
+	 */
+	private function matches_rules( $rules ) {
+		if ( $rules['home'] && ( is_front_page() || ( is_home() && 'posts' === get_option( 'show_on_front' ) ) ) ) {
+			return true;
+		}
+		return $rules['post_types'] && is_singular( $rules['post_types'] );
 	}
 
 	/**
@@ -232,8 +287,12 @@ class NoticePulse_Public {
 	 *
 	 * @param object $bar Bar object.
 	 */
-	public function render_bar( $bar ) {
+	public function render_bar( $bar, $args = array() ) {
 		$bar_id = absint( $bar->id );
+
+		// Inline: drawn inside content by the NoticePulse Bar block (2.4.0)
+		// instead of pinned to the top or bottom of the page.
+		$inline = ! empty( $args['inline'] );
 
 		// Build device CSS classes.
 		$device_classes = array();
@@ -294,6 +353,9 @@ class NoticePulse_Public {
 			absint( $bar->cookie_days ),
 			esc_attr( isset( $bar->bar_type ) ? $bar->bar_type : 'standard' )
 		);
+		if ( $inline ) {
+			$data_attrs .= ' data-inline="1"';
+		}
 
 		/**
 		 * Filter the bar element's data-* attributes string.
@@ -310,6 +372,10 @@ class NoticePulse_Public {
 
 		$position_class = ( 'bottom' === $bar->position ) ? 'np-bar--bottom' : 'np-bar--top';
 		$sticky_class   = $bar->is_sticky ? 'np-bar--sticky' : '';
+		if ( $inline ) {
+			$position_class = 'np-bar--inline';
+			$sticky_class   = '';
+		}
 		$size_class     = 'np-bar--size-' . sanitize_html_class( $bar->font_size );
 		$padding_class  = 'np-bar--padding-' . sanitize_html_class( $bar->bar_padding );
 		$align_class    = 'np-bar--align-' . sanitize_html_class( $bar->text_align );
@@ -335,7 +401,7 @@ class NoticePulse_Public {
 		) ) ) );
 
 		?>
-		<div class="<?php echo esc_attr( $all_classes ); ?>" style="<?php echo esc_attr( $bar_style ); ?>" <?php echo $data_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="banner" aria-label="<?php esc_attr_e( 'Site notification', 'noticepulse' ); ?>">
+		<div class="<?php echo esc_attr( $all_classes ); ?>" style="<?php echo esc_attr( $bar_style ); ?>" <?php echo $data_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="<?php echo esc_attr( $inline ? 'region' : 'banner' ); ?>" aria-label="<?php esc_attr_e( 'Site notification', 'noticepulse' ); ?>">
 			<div class="np-bar__inner">
 				<div class="np-bar__content">
 					<?php
@@ -368,7 +434,7 @@ class NoticePulse_Public {
 					<?php endif; // noticepulse_render_bar_type ?>
 				</div>
 
-				<?php if ( $bar->show_close ) : ?>
+				<?php if ( $bar->show_close && ! $inline ) : ?>
 					<button class="np-bar__close"
 						style="<?php echo esc_attr( $close_style ); ?>"
 						data-bar-id="<?php echo esc_attr( $bar_id ); ?>"

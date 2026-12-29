@@ -34,6 +34,10 @@
 	}
 
 	function initBar( bar ) {
+		// Inline bars (NoticePulse Bar block) show where they are placed:
+		// display triggers and frequency apply to site-wide bars only.
+		if ( bar.hasAttribute( 'data-inline' ) ) { return; }
+
 		var barId     = bar.getAttribute( 'data-bar-id' );
 		var trigger   = bar.getAttribute( 'data-trigger' )   || 'immediate';
 		var frequency = bar.getAttribute( 'data-frequency' ) || 'session';

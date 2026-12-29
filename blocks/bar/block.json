@@ -1,0 +1,63 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "noticepulse/bar",
+	"version": "2.4.0",
+	"title": "NoticePulse Bar",
+	"category": "widgets",
+	"icon": "megaphone",
+	"description": "Show one of your NoticePulse bars inside a post or page: a countdown, a scrolling marquee or a free-shipping progress bar.",
+	"keywords": [ "countdown", "marquee", "free shipping", "notification", "announcement" ],
+	"textdomain": "noticepulse",
+	"attributes": {
+		"barId": {
+			"type": "number",
+			"default": 0
+		},
+		"barType": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": [ "top", "bottom" ]
+		}
+	},
+	"variations": [
+		{
+			"name": "countdown",
+			"title": "Countdown Bar",
+			"description": "A NoticePulse countdown bar, inside your content.",
+			"icon": "clock",
+			"keywords": [ "countdown", "timer", "sale" ],
+			"attributes": { "barType": "countdown" },
+			"isActive": [ "barType" ],
+			"scope": [ "inserter" ]
+		},
+		{
+			"name": "marquee",
+			"title": "Marquee Bar",
+			"description": "A NoticePulse scrolling marquee, inside your content.",
+			"icon": "controls-forward",
+			"keywords": [ "marquee", "ticker", "scrolling" ],
+			"attributes": { "barType": "marquee" },
+			"isActive": [ "barType" ],
+			"scope": [ "inserter" ]
+		},
+		{
+			"name": "free-shipping",
+			"title": "Free Shipping Bar",
+			"description": "A NoticePulse free-shipping progress bar for WooCommerce, inside your content.",
+			"icon": "cart",
+			"keywords": [ "free shipping", "woocommerce", "cart" ],
+			"attributes": { "barType": "woo_free_shipping" },
+			"isActive": [ "barType" ],
+			"scope": [ "inserter" ]
+		}
+	],
+	"editorScript": "file:./index.js",
+	"editorStyle": [ "noticepulse-public", "np-marquee" ]
+}
