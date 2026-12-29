@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - '.wordpress-org/**'
+      # A readme-only change (e.g. "Tested up to") goes to trunk and the stable tag too.
+      - 'readme.txt'
 
 jobs:
   deploy-assets:
