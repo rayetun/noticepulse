@@ -222,34 +222,42 @@
 				{ src: 'cookie', crop: { x: 0, y: 800, w: 1440, h: 100 }, left: 96, top: 848, width: 1408 },
 			] },
 
-		// 5. Countdown, on a desktop and a phone.
+		// 5. The NoticePulse Bar block (2.4.0): in the editor, and the same page on the site.
+		{ layout: 'wide', dark: true,
+			title: 'Put a bar inside your content',
+			text: 'Add the NoticePulse Bar block, pick a countdown, marquee or free-shipping bar, and it shows right there in the page.',
+			// Zoomed to the page column and the block settings; the preview in the
+			// editor is the bar as visitors see it.
+			win: { src: 'block-editor', url: ADMIN + '/post.php', crop: { x: 290, y: 24, w: 1310 } } },
+
+		// 6. Countdown, on a desktop and a phone.
 		{ layout: 'split', bg: 'soft',
 			title: 'Count down to the end of a sale',
 			text: 'A live timer in days, hours, minutes and seconds, which can hide itself when time runs out. Every bar fits a phone screen too.',
 			win: { src: 'countdown', url: SITE + '/winter-sale', crop: { x: 0, y: 0, w: 1440 }, left: 600, top: 150, width: 900, height: 600 },
 			phones: [ { src: 'countdown-phone', left: 1196, top: 262 } ] },
 
-		// 6. WooCommerce free-shipping progress.
+		// 7. WooCommerce free-shipping progress.
 		{ layout: 'wide', bg: 'alt2',
 			title: 'Show shoppers how close they are to free shipping',
 			text: 'With WooCommerce, the bar reads your free-shipping threshold and updates as the cart changes, then celebrates when they get there.',
 			win: { src: 'woo', url: SITE + '/shop', crop: { x: 0, y: 0, w: 1440 } },
 			cards: [ { src: 'woo-reached', crop: STRIP, left: 246, top: 790, width: 1108 } ] },
 
-		// 7. Where and when: page visibility (2.3.1) and triggers.
+		// 8. Where and when: page visibility (2.3.1, homepage and post types 2.4.0) and triggers.
 		{ layout: 'split', dark: true,
 			title: 'Show it where and when it matters',
-			text: 'Every page, only the pages you pick, or every page except a few. Then choose a trigger: right away, after a delay, on scroll or on exit intent.',
-			win: { src: 'visibility', url: ADMIN, admin: true, fill: DARK, crop: { x: 30, y: 336, w: 1000 }, left: 620, top: 180, width: 900, height: 318 },
-			cards: [ { src: 'triggers', crop: { x: 40, y: 368, w: 1232, h: 296 }, left: 660, top: 548, width: 860 } ] },
+			text: 'Every page, only the pages you pick, or every page except a few, plus the homepage or every post or product. Then choose a trigger: right away, after a delay, on scroll or on exit intent.',
+			win: { src: 'visibility', url: ADMIN, admin: true, fill: DARK, crop: { x: 30, y: 270, w: 1000 }, left: 620, top: 150, width: 900, height: 394 },
+			cards: [ { src: 'triggers', crop: { x: 40, y: 368, w: 1232, h: 296 }, left: 660, top: 580, width: 860 } ] },
 
-		// 8. All bars.
+		// 9. All bars.
 		{ layout: 'wide', bg: 'soft',
 			title: 'Every bar, at a glance',
 			text: 'Switch bars on and off with one click, and see each one’s views, clicks and click-through rate without opening it.',
 			win: { src: 'list', url: ADMIN, admin: true, fill: DARK, crop: { x: 0, y: 30, w: 1440 } } },
 
-		// 9. Analytics.
+		// 10. Analytics.
 		{ layout: 'wide', dark: true,
 			title: 'Know which bars work',
 			text: 'Impressions, clicks and click-through rate for every bar over time, plus the emails you collected. Export any of it as CSV.',

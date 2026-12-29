@@ -83,7 +83,9 @@ const cookies = cookieFile && fs.existsSync( cookieFile ) ? JSON.parse( fs.readF
 	for ( const job of jobs ) {
 		const ctx = await browser.createBrowserContext();
 		const page = await ctx.newPage();
-		const tidy = () => page.evaluate( TIDY, config.tidy || {} );
+		// A page that is still loading (the block editor, say) has no body yet:
+		// skip that pass rather than stop the whole run.
+		const tidy = () => page.evaluate( TIDY, config.tidy || {} ).catch( ( e ) => console.log( job.name, 'tidy skipped:', e.message.split( '\n' )[ 0 ] ) );
 
 		if ( config.header ) {
 			await page.setExtraHTTPHeaders( { [ config.header ]: '1' } );

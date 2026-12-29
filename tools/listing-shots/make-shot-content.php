@@ -37,7 +37,7 @@ global $wpdb;
 $np_demo = array( $wpdb->prefix . 'npdemo_bars', $wpdb->prefix . 'npdemo_analytics', $wpdb->prefix . 'npdemo_leads' );
 
 // ---------------------------------------------------------------- Clean up
-$np_pages = array( 'np-shot-home', 'gift-guide' );
+$np_pages = array( 'np-shot-home', 'gift-guide', 'np-shot-sale' );
 if ( in_array( '--clean', $argv, true ) ) {
 	foreach ( $np_pages as $np_slug ) {
 		$np_page = get_page_by_path( $np_slug );
@@ -297,7 +297,21 @@ $np_ids[] = $np_bar(
 		'icon'       => '🎁',
 		'sort_order' => 10,
 	),
-	array( 'gradient' => array( 'color1' => '#be123c', 'color2' => '#7c3aed', 'angle' => 110 ) )
+	array(
+		'gradient'      => array( 'color1' => '#be123c', 'color2' => '#7c3aed', 'angle' => 110 ),
+		// 2.4.0: and off every product page, so the buy button has the room.
+		'display_rules' => array( 'home' => 0, 'post_types' => array( 'product' ) ),
+	)
+);
+
+// 2.4.0: a sale page with the countdown inside the content (NoticePulse Bar block).
+$np_sale_id = $np_page(
+	'np-shot-sale',
+	'The Winter Sale',
+	'<!-- wp:paragraph {"fontSize":"large"} --><p class="has-large-font-size">Up to 40% off the living room edit: sofas, rugs and lamps, until Sunday at midnight.</p><!-- /wp:paragraph -->'
+	. '<!-- wp:noticepulse/bar {"barId":' . (int) $np_ids[1] . ',"barType":"countdown"} /-->'
+	. '<!-- wp:spacer {"height":"24px"} --><div style="height:24px" aria-hidden="true" class="wp-block-spacer"></div><!-- /wp:spacer -->'
+	. '<!-- wp:columns --><div class="wp-block-columns">' . $np_cols . '</div><!-- /wp:columns -->'
 );
 
 // -------------------------------------------------------------- Analytics
@@ -344,3 +358,4 @@ echo "leads: 312\n";
 
 echo "home page: {$np_home_id} (" . get_permalink( $np_home_id ) . ")\n";
 echo "gift guide: {$np_gift_id}, checkout: {$np_checkout_id}\n";
+echo "sale page: {$np_sale_id} (" . get_permalink( $np_sale_id ) . ")\n";

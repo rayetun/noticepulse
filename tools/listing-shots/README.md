@@ -42,7 +42,7 @@ SHOTS_COOKIES=/tmp/np-cookies.json PUPPETEER_FROM=../PinSpot node tools/listing-
 SHOTS_COOKIES=/tmp/np-cookies.json PUPPETEER_FROM=../PinSpot node tools/listing-shots/capture.js tools/listing-shots/jobs.json hero,list   # just these
 
 # 4. The finals.
-for i in $(seq 1 9); do
+for i in $(seq 1 10); do
   PUPPETEER_FROM=../PinSpot node tools/render.js "design/screenshots.html#$i" ".wordpress-org/screenshot-$i.png" 1600 1000 1
 done
 
@@ -67,5 +67,10 @@ released yet, so push screenshots only when `main` matches the stable tag.
   mixing raw files from different days.
 - The `welcome10` template's button label starts with 📋 and the coupon bar
   adds its own icon, so it shows two. The demo bar overrides the label.
+- The `block-editor` job opens the demo sale page by its post ID, which
+  changes whenever the demo pages are made again: `make-shot-content.php`
+  prints it as "sale page", so update the URL in jobs.json to match.
+- The block editor's floating toolbar covers the text above a selected block,
+  so the job hides it; the sidebar still names the block.
 - The free-shipping bar's card on All Bars shows the raw `{free_shipping_left}`
   token. The demo puts that bar last so it stays out of the crop.

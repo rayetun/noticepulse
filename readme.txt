@@ -342,11 +342,12 @@ https://rayetun.com
 2. The bar editor: nine bar types, colours, gradients and fonts, with a live preview that updates as you type.
 3. The template library: 30 ready-made designs that fill in the whole bar in one click.
 4. A scrolling ticker, rotating messages, an email sign-up, a coupon code and a cookie notice.
-5. A countdown bar on a desktop and a phone.
-6. The WooCommerce free-shipping bar, before and after the shopper reaches the threshold.
-7. Page visibility ("All pages except…" with the page picker) and display triggers.
-8. All bars, with views, clicks and click-through rate for each.
-9. Analytics: impressions and clicks over time, per-bar performance, and CSV export.
+5. The NoticePulse Bar block: a countdown placed inside a page, with the bar picked in the block settings.
+6. A countdown bar on a desktop and a phone.
+7. The WooCommerce free-shipping bar, before and after the shopper reaches the threshold. It can hide on an empty cart or once free shipping is reached.
+8. Page visibility ("All pages except…" with the page picker, the homepage and whole post types) and display triggers.
+9. All bars, with views, clicks and click-through rate for each.
+10. Analytics: impressions and clicks over time, per-bar performance, and CSV export.
 
 ---
 
