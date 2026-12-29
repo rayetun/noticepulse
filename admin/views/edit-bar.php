@@ -712,14 +712,18 @@ if ( class_exists( 'WooCommerce' ) ) {
 						$np_rules = $bar ? NoticePulse_Public::display_rules( $bar ) : array( 'home' => false, 'post_types' => array() );
 						?>
 						<div class="np-field np-page-rules">
-							<label><?php esc_html_e( 'Also include', 'noticepulse' ); ?></label>
+							<?php
+							$np_rules_show = __( 'Also show on', 'noticepulse' );
+							$np_rules_hide = __( 'Also hide on', 'noticepulse' );
+							?>
+							<label class="np-page-rules__label" data-label-specific="<?php echo esc_attr( $np_rules_show ); ?>" data-label-exclude="<?php echo esc_attr( $np_rules_hide ); ?>"><?php echo esc_html( 'exclude' === $np_d['visibility'] ? $np_rules_hide : $np_rules_show ); ?></label>
 							<div class="np-checks-row">
 								<label><input type="checkbox" name="display_home" value="1" <?php checked( $np_rules['home'] ); ?>><?php esc_html_e( 'Homepage', 'noticepulse' ); ?></label>
 								<?php foreach ( NoticePulse_Display_Rules::post_type_options() as $np_pt => $np_pt_label ) : ?>
 									<label><input type="checkbox" name="display_post_types[]" value="<?php echo esc_attr( $np_pt ); ?>" <?php checked( in_array( $np_pt, $np_rules['post_types'], true ) ); ?>><?php echo esc_html( sprintf( /* translators: %s: post type name, plural (e.g. Posts). */ __( 'All %s', 'noticepulse' ), $np_pt_label ) ); ?></label>
 								<?php endforeach; ?>
 							</div>
-							<p class="np-field__desc"><?php esc_html_e( 'Counted like the pages above. "Homepage" also covers a front page that shows your latest posts.', 'noticepulse' ); ?></p>
+							<p class="np-field__desc"><?php esc_html_e( '"Homepage" also covers a front page that shows your latest posts.', 'noticepulse' ); ?></p>
 						</div>
 					</div>
 					<div class="np-field" style="margin-top:12px"><label><?php esc_html_e('Show To','noticepulse');?></label><select name="user_status"><option value="all" <?php selected($np_d['user_status'],'all');?>><?php esc_html_e('All visitors','noticepulse');?></option><option value="logged_in" <?php selected($np_d['user_status'],'logged_in');?>><?php esc_html_e('Logged-in only','noticepulse');?></option><option value="logged_out" <?php selected($np_d['user_status'],'logged_out');?>><?php esc_html_e('Logged-out only','noticepulse');?></option></select></div>

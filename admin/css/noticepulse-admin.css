@@ -297,6 +297,7 @@ h1.np-edit-title {
 	cursor: pointer; text-transform: none !important; letter-spacing: 0 !important;
 }
 .np-specific-pages { margin-top: 10px; }
+.np-page-rules { margin-top: 16px; }
 
 /* Page picker (2.3.1) */
 .np-page-picker__hint { margin: 0 0 8px !important; font-size: 12px !important; color: var(--np-muted) !important; }

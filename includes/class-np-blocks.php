@@ -148,6 +148,9 @@ class NoticePulse_Blocks {
 
 		if ( $in_editor ) {
 			remove_filter( 'noticepulse_bar_message', array( $this, 'sample_tokens' ), 5 );
+			if ( 'countdown' === $type ) {
+				$html = $this->countdown_snapshot( $html, $bar );
+			}
 		}
 
 		return sprintf( '<div %1$s>%2$s</div>', get_block_wrapper_attributes(), $html );
@@ -163,6 +166,49 @@ class NoticePulse_Blocks {
 		$meta = NoticePulse_DB::get_meta( $bar, 'countdown' );
 		$end  = ! empty( $meta['end'] ) ? strtotime( $meta['end'] ) : 0;
 		return $end && $end < time() && (int) ( $meta['hide_on_expire'] ?? 1 );
+	}
+
+	/**
+	 * Editor preview: the countdown's time left when the preview was drawn.
+	 *
+	 * On the site np-countdown.js builds the timer; scripts do not run in the
+	 * editor's preview, so draw the same markup once, before the button.
+	 *
+	 * @param string $html Rendered bar.
+	 * @param object $bar  Bar row.
+	 * @return string
+	 */
+	private function countdown_snapshot( $html, $bar ) {
+		$meta = NoticePulse_DB::get_meta( $bar, 'countdown' );
+		$end  = ! empty( $meta['end'] ) ? strtotime( $meta['end'] ) : 0;
+		$left = max( 0, $end - time() );
+		$at   = strpos( $html, '<a class="np-bar__cta"' );
+		if ( ! $end || false === $at ) {
+			return $html;
+		}
+
+		$units = array( array( intdiv( $left, DAY_IN_SECONDS ), $meta['label_days'] ?? 'Days' ) );
+		if ( (int) ( $meta['show_hours'] ?? 1 ) ) {
+			$units[] = array( intdiv( $left % DAY_IN_SECONDS, HOUR_IN_SECONDS ), $meta['label_hours'] ?? 'Hours' );
+		}
+		if ( (int) ( $meta['show_mins'] ?? 1 ) ) {
+			$units[] = array( intdiv( $left % HOUR_IN_SECONDS, MINUTE_IN_SECONDS ), $meta['label_mins'] ?? 'Mins' );
+		}
+		if ( (int) ( $meta['show_seconds'] ?? 1 ) ) {
+			$units[] = array( $left % MINUTE_IN_SECONDS, $meta['label_secs'] ?? 'Secs' );
+		}
+
+		$parts = array();
+		foreach ( $units as $unit ) {
+			$parts[] = sprintf(
+				'<span class="np-cd-block"><span class="np-cd-num">%s</span><span class="np-cd-lbl">%s</span></span>',
+				esc_html( str_pad( (string) $unit[0], 2, '0', STR_PAD_LEFT ) ),
+				esc_html( $unit[1] )
+			);
+		}
+		$timer = '<div class="np-countdown">' . implode( '<span class="np-cd-sep">:</span>', $parts ) . '</div>';
+
+		return substr_replace( $html, $timer, $at, 0 );
 	}
 
 	/**

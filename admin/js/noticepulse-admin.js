@@ -115,6 +115,8 @@
 			var $hint = $( '.np-page-picker__hint' );
 			if ( 'specific' === mode || 'exclude' === mode ) {
 				$hint.text( $hint.data( 'exclude' === mode ? 'hint-exclude' : 'hint-specific' ) );
+				var $rules = $( '.np-page-rules__label' );
+				$rules.text( $rules.data( 'exclude' === mode ? 'label-exclude' : 'label-specific' ) );
 				$( '.np-specific-pages' ).slideDown( 200 );
 			} else {
 				$( '.np-specific-pages' ).slideUp( 200 );
